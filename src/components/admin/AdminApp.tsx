@@ -27,7 +27,7 @@ function hora(iso: string) {
 export default function AdminApp() {
   const [session, setSession] = useState<any>(null);
   const [listo, setListo] = useState(false);
-  const [email, setEmail] = useState('');
+  const [usuario, setUsuario] = useState('');
   const [pass, setPass] = useState('');
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -70,7 +70,13 @@ export default function AdminApp() {
     if (!supabase) return;
     setError('');
     setCargando(true);
-    const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+    const email = usuario.includes('@')
+      ? usuario.trim().toLowerCase()
+      : `${usuario.trim().toLowerCase()}@rincon.local`;
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password: `rincon${pass}`,
+    });
     if (error) setError('Email o contraseña incorrectos.');
     setCargando(false);
   }
@@ -158,12 +164,15 @@ export default function AdminApp() {
           <h1>El Rincón de la Moño</h1>
           <p>Panel de administración</p>
           <label>
-            Email
+            Usuario
             <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
+              type="text"
+              value={usuario}
+              onChange={(e) => setUsuario(e.target.value)}
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder="magda"
               required
             />
           </label>
@@ -174,6 +183,7 @@ export default function AdminApp() {
               value={pass}
               onChange={(e) => setPass(e.target.value)}
               autoComplete="current-password"
+              inputMode="numeric"
               required
             />
           </label>

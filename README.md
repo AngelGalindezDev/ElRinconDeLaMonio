@@ -60,6 +60,24 @@ destacado, visible). Usa Supabase para base de datos, login y fotos.
 5. Crear `.env` (copiá `.env.example`) con esas dos claves.
 6. `npm run dev` → `http://localhost:4321/panel`.
 
+### Usuarios del panel
+
+Supabase Auth pide email, pero el panel pide **usuario**. La app arma el email así:
+
+| Escribís | Se envía a Supabase |
+|---|---|
+| `magda` | `magda@rincon.local` |
+| `juan` | `juan@rincon.local` |
+
+Y la contraseña lleva el prefijo `rincon` (Supabase exige mínimo 6 caracteres):
+
+| Escribís | Contraseña real |
+|---|---|
+| `2203` | `rincon2203` |
+
+Al crear el usuario en **Authentication → Users → Add user** hay que poner el email
+completo (`magda@rincon.local`) y la contraseña con prefijo (`rincon2203`).
+
 ### Cómo funciona
 
 - La web lee los productos desde Supabase **en el build**. Si no hay credenciales o
