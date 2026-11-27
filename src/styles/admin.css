@@ -448,3 +448,33 @@ body {
     border-radius: 20px;
   }
 }
+
+/* mostrar / ocultar contraseña */
+.adm-pass {
+  position: relative;
+}
+
+.adm-pass input {
+  padding-right: 82px;
+}
+
+.adm-pass-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.adm-pass-btn:hover {
+  color: var(--accent);
+}

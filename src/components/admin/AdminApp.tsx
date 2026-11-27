@@ -29,6 +29,7 @@ export default function AdminApp() {
   const [listo, setListo] = useState(false);
   const [usuario, setUsuario] = useState('');
   const [pass, setPass] = useState('');
+  const [verPass, setVerPass] = useState(false);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
   const [tab, setTab] = useState<'pedidos' | 'productos'>('pedidos');
@@ -75,7 +76,7 @@ export default function AdminApp() {
       : `${usuario.trim().toLowerCase()}@rincon.local`;
     const { error } = await supabase.auth.signInWithPassword({
       email,
-      password: `rincon${pass}`,
+      password: pass.startsWith('rincon') ? pass : `rincon${pass}`,
     });
     if (error) setError('Email o contraseña incorrectos.');
     setCargando(false);
@@ -172,20 +173,30 @@ export default function AdminApp() {
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
-              placeholder="magda"
+              placeholder="magda o magda@rincon.local"
               required
             />
           </label>
           <label>
             Contraseña
-            <input
-              type="password"
-              value={pass}
-              onChange={(e) => setPass(e.target.value)}
-              autoComplete="current-password"
-              inputMode="numeric"
-              required
-            />
+            <div className="adm-pass">
+              <input
+                type={verPass ? 'text' : 'password'}
+                value={pass}
+                onChange={(e) => setPass(e.target.value)}
+                autoComplete="current-password"
+                inputMode="numeric"
+                required
+              />
+              <button
+                type="button"
+                className="adm-pass-btn"
+                onClick={() => setVerPass((v) => !v)}
+                aria-label={verPass ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              >
+                {verPass ? 'Ocultar' : 'Mostrar'}
+              </button>
+            </div>
           </label>
           {error && <p className="adm-error">{error}</p>}
           <button className="adm-btn adm-btn--primary" disabled={cargando}>
