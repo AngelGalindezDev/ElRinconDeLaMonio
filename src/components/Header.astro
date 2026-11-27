@@ -1,14 +1,14 @@
 ---
-import Bow from './Bow.astro';
 import IconWhatsApp from './IconWhatsApp.astro';
 import negocio from '../data/negocio.json';
+import logo from '../assets/logo.svg';
 import { waLink } from '../lib/whatsapp';
 ---
 
 <header class="site-header">
   <div class="wrap site-header__inner">
     <a class="brand" href="/">
-      <Bow class="brand__bow" />
+      <img class="brand__logo" src={logo.src} alt="" width="50" height="50" />
       <span>{negocio.nombre}</span>
     </a>
 

@@ -35,15 +35,9 @@ const schema = {
   openingHoursSpecification: [
     {
       '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens: '11:00',
-      closes: '21:00',
-    },
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Saturday', 'Sunday'],
-      opens: '11:00',
-      closes: '22:00',
+      dayOfWeek: ['Friday', 'Saturday', 'Sunday'],
+      opens: '17:30',
+      closes: '22:30',
     },
   ],
   sameAs: [negocio.instagram],
@@ -59,7 +53,7 @@ const schema = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#fbf7f0" />
+    <meta name="theme-color" content="#ecebe7" />
     <meta name="generator" content={Astro.generator} />
 
     <meta property="og:type" content="website" />

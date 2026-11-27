@@ -7,8 +7,8 @@
   "whatsapp": "5491100000000",
   "instagram": "https://instagram.com/elrincondelamono",
   "horarios": [
-    { "dias": "Lunes a viernes", "horas": "11:00 a 21:00" },
-    { "dias": "Sábados y domingos", "horas": "11:00 a 22:00" }
+    { "dias": "Viernes a domingo", "horas": "5:30 a 10:30 p. m." },
+    { "dias": "Lunes a jueves", "horas": "Cerrado" }
   ],
   "mapaLink": "https://www.google.com/maps/search/?api=1&query=Mijag%C3%BCito"
 }

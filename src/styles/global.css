@@ -4,16 +4,20 @@
    ============================================================ */
 
 :root {
-  --paper: #fbf7f0;
-  --surface: #f1e7d8;
-  --surface-2: #f7f0e4;
-  --ink: #2b211b;
-  --ink-soft: #6b5a4e;
-  --accent: #a8452c;
-  --accent-strong: #8c3520;
-  --gold: #d89b4a;
-  --line: rgba(43, 33, 27, 0.12);
-  --line-strong: rgba(43, 33, 27, 0.24);
+  --paper: #ecebe7;
+  --surface: #e3e1db;
+  --surface-2: #f5f4f0;
+  --ink: #262a33;
+  --ink-soft: #5d626c;
+  --accent: #c93836;
+  --accent-strong: #a52b29;
+  --gold: #e5e01a;
+  --orange: #d95c26;
+  --blue: #2965b5;
+  --violet: #7a539e;
+  --brown: #7c3a28;
+  --line: rgba(38, 42, 51, 0.13);
+  --line-strong: rgba(38, 42, 51, 0.26);
 
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -107,6 +111,14 @@ a {
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--ink-soft);
+}
+
+.hero .eyebrow {
+  background: var(--gold);
+  color: var(--ink);
+  padding: 7px 14px 7px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.11em;
 }
 
 .section__head {
@@ -204,11 +216,11 @@ a {
   color: var(--ink);
 }
 
-.brand__bow {
-  width: 30px;
-  height: 22px;
-  color: var(--accent);
+.brand__logo {
+  width: 50px;
+  height: 50px;
   flex: none;
+  display: block;
 }
 
 .nav {
@@ -355,7 +367,7 @@ section[id] {
 .producto:hover {
   transform: translateY(-3px);
   border-color: var(--gold);
-  box-shadow: 0 20px 44px -30px rgba(43, 33, 27, 0.6);
+  box-shadow: 0 20px 44px -30px rgba(38, 42, 51, 0.55);
 }
 
 .producto__media {
@@ -394,7 +406,7 @@ section[id] {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--blue);
 }
 
 .producto__name {
@@ -547,8 +559,8 @@ section[id] {
   right: -34px;
   bottom: -26px;
   width: 230px;
-  color: var(--gold);
-  opacity: 0.2;
+  color: var(--violet);
+  opacity: 0.22;
   pointer-events: none;
 }
 
@@ -588,7 +600,7 @@ section[id] {
   justify-content: space-between;
   gap: 28px;
   padding-bottom: 32px;
-  border-bottom: 1px solid rgba(251, 247, 240, 0.16);
+  border-bottom: 1px solid rgba(236, 234, 230, 0.18);
 }
 
 .footer__brand {
@@ -617,7 +629,7 @@ section[id] {
   gap: 12px;
   padding-top: 24px;
   font-size: 0.78rem;
-  color: rgba(251, 247, 240, 0.58);
+  color: rgba(236, 234, 230, 0.62);
 }
 
 /* ---------- whatsapp flotante ---------- */
@@ -635,7 +647,7 @@ section[id] {
   border-radius: 50%;
   background: var(--accent);
   color: #fff;
-  box-shadow: 0 12px 28px -12px rgba(43, 33, 27, 0.7);
+  box-shadow: 0 12px 28px -12px rgba(38, 42, 51, 0.6);
 }
 
 .wa-float svg {
