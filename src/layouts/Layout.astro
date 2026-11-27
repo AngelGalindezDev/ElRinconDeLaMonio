@@ -54,6 +54,7 @@ const schema = {
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#ecebe7" />
+    {Astro.url.pathname.startsWith('/admin') && <meta name="robots" content="noindex" />}
     <meta name="generator" content={Astro.generator} />
 
     <meta property="og:type" content="website" />
@@ -77,6 +78,7 @@ const schema = {
     <script type="application/ld+json" is:inline set:html={JSON.stringify(schema)} />
   </head>
   <body>
+    <div class="bg-texture" aria-hidden="true"></div>
     <slot />
   </body>
 </html>

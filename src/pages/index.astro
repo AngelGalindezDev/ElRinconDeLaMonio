@@ -8,13 +8,14 @@ import Bow from '../components/Bow.astro';
 import IconWhatsApp from '../components/IconWhatsApp.astro';
 
 import negocio from '../data/negocio.json';
-import productos from '../data/productos.json';
+import { getProductos } from '../lib/productos';
 import { waLink } from '../lib/whatsapp';
 
 import heroImg from '../assets/hero.jpg';
 import sobreImg from '../assets/sobre.jpg';
 
-const destacados = productos.filter((p) => p.destacado).slice(0, 3);
+const productos = await getProductos();
+const destacados = productos.filter((p) => p.destacado).slice(0, 4);
 ---
 
 <Layout>
@@ -26,7 +27,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 3);
       <div class="wrap hero__grid">
         <div class="hero__copy">
           <span class="eyebrow">
-            <Bow style="width:22px;height:14px;color:var(--accent)" />
+            <Bow style="width:18px;height:18px;color:var(--accent)" />
             {negocio.bajada} · {negocio.ciudad}
           </span>
 

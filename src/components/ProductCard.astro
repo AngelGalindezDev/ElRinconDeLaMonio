@@ -8,8 +8,8 @@ interface Producto {
   categoria: string;
   precio: string;
   descripcion: string;
-  imagen: string;
-  destacado?: boolean;
+  imagen?: string;
+  imagen_url?: string | null;
 }
 
 interface Props {
@@ -21,7 +21,9 @@ const { producto } = Astro.props;
 const imagenes = import.meta.glob<{ default: ImageMetadata }>('../assets/productos/*.jpg', {
   eager: true,
 });
-const img = imagenes[`../assets/productos/${producto.imagen}`]?.default;
+const img = producto.imagen
+  ? imagenes[`../assets/productos/${producto.imagen}`]?.default
+  : undefined;
 ---
 
 <a
@@ -33,14 +35,24 @@ const img = imagenes[`../assets/productos/${producto.imagen}`]?.default;
 >
   <div class="producto__media">
     {
-      img && (
-        <Image
-          src={img}
+      producto.imagen_url ? (
+        <img
+          src={producto.imagen_url}
           alt={producto.nombre}
-          widths={[320, 480, 720]}
-          sizes="(min-width: 1000px) 300px, (min-width: 640px) 45vw, 90vw"
           loading="lazy"
+          width="480"
+          height="600"
         />
+      ) : (
+        img && (
+          <Image
+            src={img}
+            alt={producto.nombre}
+            widths={[320, 480, 720]}
+            sizes="(min-width: 1000px) 300px, (min-width: 640px) 45vw, 90vw"
+            loading="lazy"
+          />
+        )
       )
     }
   </div>

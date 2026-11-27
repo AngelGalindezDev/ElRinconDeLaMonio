@@ -45,6 +45,29 @@ Las imágenes actuales son ilustraciones de reemplazo generadas con
 3. Hero y foto de “Sobre la Moño”: `src/assets/hero.jpg` y `src/assets/sobre.jpg`.
 4. Astro las convierte a WebP y genera los tamaños solo.
 
+## Panel de administración (`/admin`)
+
+App para el celular: ver pedidos y editar la carta (nombre, precio, descripción, foto,
+destacado, visible). Usa Supabase para base de datos, login y fotos.
+
+### Puesta en marcha (una sola vez)
+
+1. Crear un proyecto en [supabase.com](https://supabase.com) (plan free).
+2. **SQL Editor → New query** → pegar `supabase/schema.sql` → **Run**.
+3. **Authentication → Users → Add user**: el email y la contraseña de tu mamá.
+   Desactivá “Allow new users to sign up” en Authentication → Providers → Email.
+4. **Project Settings → API**: copiar `Project URL` y `anon public key`.
+5. Crear `.env` (copiá `.env.example`) con esas dos claves.
+6. `npm run dev` → `http://localhost:4321/admin`.
+
+### Cómo funciona
+
+- La web lee los productos desde Supabase **en el build**. Si no hay credenciales o
+  falla la conexión, usa `src/data/productos.json` como respaldo.
+- Los cambios de la carta se ven al volver a publicar el sitio (no en caliente).
+- Las fotos se suben al bucket `productos` de Supabase Storage.
+- `/admin` tiene `noindex`: no aparece en Google.
+
 ## Pendientes antes de publicar
 
 - [ ] Reemplazar `whatsapp` por el número real (formato internacional, sin `+`).

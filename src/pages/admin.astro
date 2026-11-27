@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import AdminApp from '../components/admin/AdminApp';
+import '../styles/admin.css';
+---
+
+<Layout title="Panel · El Rincón de la Moño" description="Panel de administración">
+  <main class="adm-main">
+    <AdminApp client:only="react" />
+  </main>
+</Layout>

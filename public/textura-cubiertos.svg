@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  
+
+  <defs>
+    <!-- calado: silueta del cuchillo + 4 px de margen -->
+    <mask id="hueco" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400">
+      <rect width="400" height="400" fill="#fff" />
+      <g transform="translate(200 200) rotate(-40)">
+        <path
+          d="M-12 158L12 158L12 26L18 18L20 -60C20 -105 16 -130 8 -140C0 -136 -6 -120 -9 -95C-12 -60 -12 -20 -13 20Z"
+          fill="#000"
+          stroke="#000"
+          stroke-width="8"
+          stroke-linejoin="round" />
+      </g>
+    </mask>
+  </defs>
+  <g transform="translate(200 200) scale(0.4) translate(-200 -200)">
+
+  <!-- tenedor debajo -->
+  <g mask="url(#hueco)">
+    <g transform="translate(200 200) rotate(40)">
+      <path
+        d="M-11 158L11 158L11 32C11 22 17 16 20 6L24 -14L28 -20L32 -20L32 -130L20 -130L20 -34L6 -34L6 -130L-6 -130L-6 -34L-20 -34L-20 -130L-32 -130L-32 -20L-28 -20L-24 -14L-20 6C-17 16 -11 22 -11 32Z"
+        fill="#262A33" fill-opacity="0.055" />
+    </g>
+  </g>
+
+  <!-- cuchillo encima -->
+  <g transform="translate(200 200) rotate(-40)">
+    <path
+      d="M-12 158L12 158L12 26L18 18L20 -60C20 -105 16 -130 8 -140C0 -136 -6 -120 -9 -95C-12 -60 -12 -20 -13 20Z"
+      fill="#262A33" fill-opacity="0.055" />
+  </g>
+  </g>
+</svg>
