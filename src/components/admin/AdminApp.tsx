@@ -24,6 +24,31 @@ function hora(iso: string) {
   });
 }
 
+
+const MAX_W = 1200;
+const MAX_H = 1500;
+
+/** Achica y convierte a WebP antes de subir. Si falla, devuelve el original. */
+async function optimizarImagen(file: File): Promise<Blob> {
+  if (file.size < 180_000) return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const escala = Math.min(1, MAX_W / bitmap.width, MAX_H / bitmap.height);
+    const w = Math.round(bitmap.width * escala);
+    const h = Math.round(bitmap.height * escala);
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/webp', 0.82));
+    return blob ?? file;
+  } catch {
+    return file;
+  }
+}
+
 export default function AdminApp() {
   const [session, setSession] = useState<any>(null);
   const [listo, setListo] = useState(false);
@@ -127,10 +152,16 @@ export default function AdminApp() {
     if (!supabase || !editando) return;
     setSubiendo(true);
     const id = editando.id || crypto.randomUUID();
-    const path = `${id}.jpg`;
+    const blob = await optimizarImagen(file);
+    const ext = blob.type === 'image/webp' ? 'webp' : (file.name.split('.').pop() || 'jpg');
+    const path = `${id}.${ext}`;
     const { error } = await supabase.storage
       .from('productos')
-      .upload(path, file, { upsert: true, cacheControl: '3600', contentType: file.type });
+      .upload(path, blob, {
+        upsert: true,
+        cacheControl: '3600',
+        contentType: blob.type || file.type,
+      });
     if (error) {
       setError(error.message);
       setSubiendo(false);
