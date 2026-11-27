@@ -45,7 +45,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 3);
           </div>
 
           <div class="hero__meta">
-            <span>Pedidos con 48 h</span>
+            <span>Pedidos por WhatsApp</span>
             <span>Retiro en {negocio.ciudad}</span>
             <span>Delivery a coordinar</span>
           </div>
@@ -89,8 +89,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 3);
             <span class="eyebrow">La carta</span>
             <h2 class="section__title" style="margin-top:10px">Todo lo que se hace acá</h2>
             <p class="section__intro">
-              Toca un producto para consultarlo por WhatsApp. Los precios son de referencia y pueden
-              variar según el tamaño.
+              Precios en dólares. Toca un combo para pedirlo por WhatsApp y confirmamos disponibilidad.
             </p>
           </div>
         </div>
@@ -121,13 +120,12 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 3);
           </h2>
           <div class="prose">
             <p>
-              Esto empezó como un hobby: un budín para los cumpleaños, una torta para el domingo.
-              Después vinieron los pedidos de amigas, después los de las amigas de las amigas, y acá
-              estamos.
+              Empezó con una olla grande y la receta de la familia: pollo, arepas y ensalada para
+              los domingos. Después vinieron los pedidos del barrio, las salchipapas y el cochino.
             </p>
             <p>
-              Todo se hace en casa, de a poco y por encargo. Sin conservantes, sin apuro y con
-              ingredientes que elegirías para tu propia mesa.
+              Todo se cocina el mismo día, en tandas chicas. Pedís por WhatsApp, pasás a buscar por
+              la Vía Principal o coordinamos el delivery.
             </p>
           </div>
           <p class="firma">— La Moño</p>
@@ -172,9 +170,9 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 3);
           <div class="lugar reveal">
             <Bow class="lugar__bow" />
             <span class="eyebrow">El rincón</span>
-            <h3>Villa Crespo</h3>
+            <h3>{negocio.ciudad}</h3>
             <p>{negocio.direccion}</p>
-            <p>Retiro con turno previo. Delivery a coordinar en {negocio.ciudad}.</p>
+            <p>Retiro en el local o delivery a coordinar.</p>
             <div style="margin-top:14px">
               <a class="btn btn--ghost" href={negocio.mapaLink} target="_blank" rel="noopener">
                 Abrir en Google Maps

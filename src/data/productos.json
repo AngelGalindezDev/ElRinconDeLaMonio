@@ -1,74 +1,56 @@
 [
   {
-    "id": "torta-chocolate",
-    "nombre": "Torta de chocolate",
-    "categoria": "Tortas",
-    "precio": "$28.000",
-    "descripcion": "Bizcocho húmedo, ganache semiamarga y una pizca de sal.",
-    "imagen": "torta-chocolate.jpg",
+    "id": "combo-5",
+    "nombre": "Combo 5 piezas",
+    "categoria": "Combos",
+    "precio": "$6",
+    "descripcion": "5 piezas de pollo, 8 arepas y ensalada.",
+    "imagen": "combo-5.jpg",
     "destacado": true
   },
   {
-    "id": "cheesecake",
-    "nombre": "Cheesecake de frutos rojos",
-    "categoria": "Tortas",
-    "precio": "$26.000",
-    "descripcion": "Base de galleta, crema suave y frutos rojos de estación.",
-    "imagen": "cheesecake.jpg",
+    "id": "combo-10",
+    "nombre": "Combo 10 piezas",
+    "categoria": "Combos",
+    "precio": "$12",
+    "descripcion": "10 piezas de pollo, 18 arepas, ensalada y 1 refresco.",
+    "imagen": "combo-10.jpg",
     "destacado": true
   },
   {
-    "id": "lemon-pie",
-    "nombre": "Lemon pie",
-    "categoria": "Tartas",
-    "precio": "$18.000",
-    "descripcion": "Limón fresco, merengue y masa quebrada.",
-    "imagen": "lemon-pie.jpg",
+    "id": "salchipapas-personal",
+    "nombre": "Salchipapas personales",
+    "categoria": "Salchipapas",
+    "precio": "$3",
+    "descripcion": "Papas fritas con salchicha. Para uno.",
+    "imagen": "salchipapas-personal.jpg",
     "destacado": false
   },
   {
-    "id": "tarta-frutillas",
-    "nombre": "Tarta de frutillas",
-    "categoria": "Tartas",
-    "precio": "$19.000",
-    "descripcion": "Crema pastelera, frutillas y un brillo de gelatina.",
-    "imagen": "tarta-frutillas.jpg",
+    "id": "salchipapas-mediana",
+    "nombre": "Salchipapas medianas",
+    "categoria": "Salchipapas",
+    "precio": "$5",
+    "descripcion": "Papas fritas con salchicha. Para compartir de a dos.",
+    "imagen": "salchipapas-mediana.jpg",
     "destacado": false
   },
   {
-    "id": "budin-limon",
-    "nombre": "Budín de limón y amapola",
-    "categoria": "Budines",
-    "precio": "$9.500",
-    "descripcion": "Migajón tierno, glaseado de limón y semillas de amapola.",
-    "imagen": "budin-limon.jpg",
+    "id": "salchipapas-familiar",
+    "nombre": "Salchipapas familiares",
+    "categoria": "Salchipapas",
+    "precio": "$10",
+    "descripcion": "Papas fritas con salchicha. Para la mesa grande.",
+    "imagen": "salchipapas-familiar.jpg",
+    "destacado": false
+  },
+  {
+    "id": "cochino",
+    "nombre": "Cochino 1 kg",
+    "categoria": "Cochino",
+    "precio": "$12",
+    "descripcion": "1 kilo de cochino, arepas, ensalada y 1 refresco.",
+    "imagen": "cochino.jpg",
     "destacado": true
-  },
-  {
-    "id": "budin-banana",
-    "nombre": "Budín de banana y nuez",
-    "categoria": "Budines",
-    "precio": "$9.000",
-    "descripcion": "Banana madura y nueces tostadas. Sin azúcar agregada.",
-    "imagen": "budin-banana.jpg",
-    "destacado": false
-  },
-  {
-    "id": "alfajores-maicena",
-    "nombre": "Alfajores de maicena",
-    "categoria": "Alfajores",
-    "precio": "$1.200 c/u",
-    "descripcion": "Dulce de leche repostero y coco rallado.",
-    "imagen": "alfajores-maicena.jpg",
-    "destacado": false
-  },
-  {
-    "id": "alfajores-chocolate",
-    "nombre": "Alfajores de chocolate",
-    "categoria": "Alfajores",
-    "precio": "$1.400 c/u",
-    "descripcion": "Masa de cacao, dulce de leche y baño de chocolate.",
-    "imagen": "alfajores-chocolate.jpg",
-    "destacado": false
   }
 ]

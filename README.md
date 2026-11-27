@@ -1,7 +1,7 @@
 # El Rincón de la Moño
 
-Sitio de una página para la pastelería. Astro estático, sin base de datos, sin JS de framework.
-Los pedidos van a WhatsApp.
+Sitio de una página para el local de pollo, arepas y salchipapas. Astro estático,
+sin base de datos, sin JS de framework. Los pedidos van a WhatsApp.
 
 ## Comandos
 
@@ -16,42 +16,51 @@ npm run preview  # sirve dist/ localmente
 
 | Quiero cambiar… | Archivo |
 |---|---|
-| Teléfono, dirección, horarios, Instagram, link del mapa | `src/data/negocio.json` |
-| Productos, precios, descripciones, destacados | `src/data/productos.json` |
+| Teléfono, dirección, horarios, Instagram, mapa | `src/data/negocio.json` |
+| Combos, precios, descripciones, destacados | `src/data/productos.json` |
 | Colores | variables `:root` en `src/styles/global.css` |
 | Textos del hero y de “Sobre la Moño” | `src/pages/index.astro` |
-| Dominio (para SEO y Open Graph) | `site` en `astro.config.mjs` |
+| Dominio (SEO y Open Graph) | `site` en `astro.config.mjs` |
+
+## Menú actual (del flyer)
+
+| Producto | Precio |
+|---|---|
+| 5 piezas de pollo + 8 arepas + ensalada | $6 |
+| 10 piezas de pollo + 18 arepas + ensalada + 1 refresco | $12 |
+| Salchipapas personales | $3 |
+| Salchipapas medianas | $5 |
+| Salchipapas familiares | $10 |
+| 1 kg de cochino + arepas + ensalada + 1 refresco | $12 |
 
 ## Fotos
 
-Las imágenes actuales son ilustraciones de reemplazo generadas con `node scripts/placeholders.mjs`.
-No son fotos reales: hay que reemplazarlas.
+Las imágenes actuales son ilustraciones de reemplazo generadas con
+`node scripts/placeholders.mjs`. No son fotos reales: hay que reemplazarlas.
 
 1. Sacá las fotos en vertical 4:5 (1200 × 1500 px), luz natural, fondo liso.
-2. Guardalas en `src/assets/productos/` con **el mismo nombre** que figura en `productos.json`
-   (por ejemplo `torta-chocolate.jpg`).
-3. El hero y la foto de “Sobre la Moño” van en `src/assets/hero.jpg` y `src/assets/sobre.jpg`.
-4. Astro las convierte a WebP y genera los tamaños solo. No hace falta optimizarlas a mano.
-
-Para agregar un producto: sumá un objeto al JSON y una imagen con ese nombre. El `.map` lo
-renderiza sin tocar el HTML.
+2. Guardalas en `src/assets/productos/` con **el mismo nombre** que figura en
+   `productos.json` (`combo-5.jpg`, `combo-10.jpg`, `salchipapas-personal.jpg`,
+   `salchipapas-mediana.jpg`, `salchipapas-familiar.jpg`, `cochino.jpg`).
+3. Hero y foto de “Sobre la Moño”: `src/assets/hero.jpg` y `src/assets/sobre.jpg`.
+4. Astro las convierte a WebP y genera los tamaños solo.
 
 ## Pendientes antes de publicar
 
-- [ ] Reemplazar `whatsapp` por el número real (formato `54911...`, sin `+` ni espacios).
-- [ ] Dirección y link del mapa reales.
+- [ ] Reemplazar `whatsapp` por el número real (formato internacional, sin `+`).
+- [ ] Confirmar el nombre del negocio (hoy “El Rincón de la Moño”).
+- [ ] Horarios reales (los actuales son inventados).
+- [ ] Dirección exacta en Mijagüito (punto de referencia).
 - [ ] Instagram real.
-- [ ] Precios reales.
-- [ ] Fotos reales (ver arriba).
-- [ ] Textos de “Sobre la Moño” y del hero.
+- [ ] Confirmar país en el JSON-LD (`addressCountry: "VE"`).
+- [ ] Fotos reales.
 - [ ] Dominio en `astro.config.mjs`.
-- [ ] Cambiar el `<title>` si el nombre comercial es otro.
 
 ## Deploy (Cloudflare Pages, gratis)
 
 1. Subí el repo a GitHub.
 2. En Cloudflare Pages: *Connect to Git* → elegí el repo.
 3. Build command: `npm run build`. Output directory: `dist`.
-4. Dominio propio desde la pestaña *Custom domains*.
+4. Dominio propio desde *Custom domains*.
 
 No hace falta adapter ni variables de entorno: es 100% estático.

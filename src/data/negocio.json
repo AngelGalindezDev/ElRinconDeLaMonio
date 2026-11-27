@@ -1,15 +1,14 @@
 {
   "nombre": "El Rincón de la Moño",
-  "bajada": "Pastelería artesanal",
-  "descripcion": "Tortas, tartas y budines hechos en casa. Pedidos por encargo, con tiempo y cariño.",
-  "ciudad": "Buenos Aires",
-  "direccion": "Av. Siempre Viva 123, Villa Crespo",
+  "bajada": "Pollo, arepas y salchipapas",
+  "descripcion": "Comida de casa en Mijagüito. Pollo, arepas, salchipapas y cochino, para pedir y compartir.",
+  "ciudad": "Mijagüito",
+  "direccion": "Vía Principal, Mijagüito",
   "whatsapp": "5491100000000",
   "instagram": "https://instagram.com/elrincondelamono",
   "horarios": [
-    { "dias": "Lunes a viernes", "horas": "9:00 a 19:00" },
-    { "dias": "Sábados", "horas": "9:00 a 14:00" },
-    { "dias": "Domingos", "horas": "Cerrado" }
+    { "dias": "Lunes a viernes", "horas": "11:00 a 21:00" },
+    { "dias": "Sábados y domingos", "horas": "11:00 a 22:00" }
   ],
-  "mapaLink": "https://www.google.com/maps/search/?api=1&query=Villa+Crespo%2C+CABA"
+  "mapaLink": "https://www.google.com/maps/search/?api=1&query=Mijag%C3%BCito"
 }
