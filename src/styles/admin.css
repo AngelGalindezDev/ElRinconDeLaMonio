@@ -47,7 +47,8 @@ body {
   margin-bottom: 4px;
 }
 
-.adm label {
+.adm label,
+.adm-login label {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -57,6 +58,7 @@ body {
 }
 
 .adm input,
+.adm-login input,
 .adm textarea {
   font: inherit;
   font-size: 1rem;
