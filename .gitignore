@@ -3,3 +3,12 @@ dist/
 .astro/
 .DS_Store
 *.log
+
+# variables de entorno (nunca subir claves)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# temporales de Supabase CLI
+supabase/.temp/

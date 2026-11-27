@@ -79,11 +79,38 @@ destacado, visible). Usa Supabase para base de datos, login y fotos.
 - [ ] Fotos reales.
 - [ ] Dominio en `astro.config.mjs`.
 
+## Subir a Git
+
+El repo ya está inicializado con historial. Solo falta el remoto:
+
+```bash
+cd ~/proyectos/rincon-mono
+git remote add origin git@github.com:TU-USUARIO/rincon-mono.git
+git branch -M main
+git push -u origin main
+```
+
+Antes de subir, verificá que `.env` **no** aparezca:
+
+```bash
+git status --short
+git ls-files | grep -i env    # solo debe salir .env.example
+```
+
 ## Deploy (Cloudflare Pages, gratis)
 
-1. Subí el repo a GitHub.
-2. En Cloudflare Pages: *Connect to Git* → elegí el repo.
+1. Crear el repo vacío en GitHub y hacer el push de arriba.
+2. Cloudflare Pages → *Connect to Git* → elegir el repo.
 3. Build command: `npm run build`. Output directory: `dist`.
-4. Dominio propio desde *Custom domains*.
+4. **Environment variables** (Production y Preview):
+   - `PUBLIC_SUPABASE_URL`
+   - `PUBLIC_SUPABASE_ANON_KEY`
+   - `NODE_VERSION` = `20`
 
-No hace falta adapter ni variables de entorno: es 100% estático.
+   Son las mismas del `.env`. Si faltan, el build usa el JSON local y los cambios
+   del panel no se ven.
+5. Dominio propio desde *Custom domains*.
+
+No hace falta adapter: la web es estática y el panel habla directo con Supabase.
+Los redirects `/home → /` y `/admin → /panel` están en `public/_redirects`.
+

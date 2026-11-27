@@ -1,17 +1,19 @@
 {
   "name": "rincon-mono",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "El Rincón de la Moño — web y panel de pedidos (Astro + Supabase)",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview"
   },
-  "keywords": [],
+  "keywords": [
+    "astro",
+    "supabase",
+    "restaurant"
+  ],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
     "@astrojs/react": "^7.1.9",
@@ -20,5 +22,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sharp": "^0.35.5"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
   }
 }
