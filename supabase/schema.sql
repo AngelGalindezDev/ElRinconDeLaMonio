@@ -63,6 +63,13 @@ create policy "pedidos alta publica"
   to anon
   with check (true);
 
+-- ---------- permisos ----------
+grant usage on schema public to anon, authenticated;
+grant select on public.productos to anon, authenticated;
+grant all on public.productos to authenticated;
+grant all on public.pedidos to authenticated;
+grant insert on public.pedidos to anon;
+
 -- ---------- fotos ----------
 insert into storage.buckets (id, name, public)
 values ('productos', 'productos', true)
