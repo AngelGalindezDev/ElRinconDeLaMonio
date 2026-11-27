@@ -54,7 +54,7 @@ const schema = {
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#ecebe7" />
-    {Astro.url.pathname.startsWith('/admin') && <meta name="robots" content="noindex" />}
+    {Astro.url.pathname.startsWith('/panel') && <meta name="robots" content="noindex" />}
     <meta name="generator" content={Astro.generator} />
 
     <meta property="og:type" content="website" />

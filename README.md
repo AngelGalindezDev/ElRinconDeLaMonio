@@ -45,7 +45,7 @@ Las imágenes actuales son ilustraciones de reemplazo generadas con
 3. Hero y foto de “Sobre la Moño”: `src/assets/hero.jpg` y `src/assets/sobre.jpg`.
 4. Astro las convierte a WebP y genera los tamaños solo.
 
-## Panel de administración (`/admin`)
+## Panel de administración (`/panel`)
 
 App para el celular: ver pedidos y editar la carta (nombre, precio, descripción, foto,
 destacado, visible). Usa Supabase para base de datos, login y fotos.
@@ -58,7 +58,7 @@ destacado, visible). Usa Supabase para base de datos, login y fotos.
    Desactivá “Allow new users to sign up” en Authentication → Providers → Email.
 4. **Project Settings → API**: copiar `Project URL` y `anon public key`.
 5. Crear `.env` (copiá `.env.example`) con esas dos claves.
-6. `npm run dev` → `http://localhost:4321/admin`.
+6. `npm run dev` → `http://localhost:4321/panel`.
 
 ### Cómo funciona
 
@@ -66,7 +66,7 @@ destacado, visible). Usa Supabase para base de datos, login y fotos.
   falla la conexión, usa `src/data/productos.json` como respaldo.
 - Los cambios de la carta se ven al volver a publicar el sitio (no en caliente).
 - Las fotos se suben al bucket `productos` de Supabase Storage.
-- `/admin` tiene `noindex`: no aparece en Google.
+- `/panel` tiene `noindex`: no aparece en Google.
 
 ## Pendientes antes de publicar
 
