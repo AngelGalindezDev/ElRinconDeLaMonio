@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { supabase, type Pedido, type Producto } from '../../lib/supabase';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { supabase, type ItemPedido, type Pedido, type Producto } from '../../lib/supabase';
 
 const ESTADOS = ['nuevo', 'preparando', 'listo', 'entregado', 'cancelado'];
+const PAGOS = ['Efectivo', 'Pago móvil', 'Transferencia', 'Zelle', 'Por cobrar'];
 
 const VACIO: Producto = {
   id: '',
@@ -15,20 +16,9 @@ const VACIO: Producto = {
   activo: true,
 };
 
-function hora(iso: string) {
-  return new Date(iso).toLocaleString('es-VE', {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
-
 const MAX_W = 1200;
 const MAX_H = 1500;
 
-/** Achica y convierte a WebP antes de subir. Si falla, devuelve el original. */
 async function optimizarImagen(file: File): Promise<Blob> {
   if (file.size < 180_000) return file;
   try {
@@ -49,6 +39,53 @@ async function optimizarImagen(file: File): Promise<Blob> {
   }
 }
 
+function hora(iso: string) {
+  return new Date(iso).toLocaleString('es-VE', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function esHoy(iso: string) {
+  const d = new Date(iso);
+  const h = new Date();
+  return (
+    d.getDate() === h.getDate() &&
+    d.getMonth() === h.getMonth() &&
+    d.getFullYear() === h.getFullYear()
+  );
+}
+
+function precioNum(p: string | null | undefined) {
+  if (!p) return 0;
+  let s = String(p).replace(/[^0-9.,]/g, '');
+  if (s.includes(',') && !s.includes('.')) s = s.replace(',', '.');
+  else s = s.replace(/,/g, '');
+  return Number(s) || 0;
+}
+
+type Linea = { nombre: string; precio: string; cantidad: number };
+
+type PedidoNuevo = {
+  cliente: string;
+  telefono: string;
+  pago: string;
+  origen: 'whatsapp' | 'manual';
+  nota: string;
+  lineas: Linea[];
+};
+
+const NUEVO_VACIO: PedidoNuevo = {
+  cliente: '',
+  telefono: '',
+  pago: 'Efectivo',
+  origen: 'whatsapp',
+  nota: '',
+  lineas: [],
+};
+
 export default function AdminApp() {
   const [session, setSession] = useState<any>(null);
   const [listo, setListo] = useState(false);
@@ -58,9 +95,11 @@ export default function AdminApp() {
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
   const [tab, setTab] = useState<'pedidos' | 'productos'>('pedidos');
+  const [filtro, setFiltro] = useState<'todos' | 'hoy' | 'nuevo' | 'preparando' | 'listo'>('hoy');
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [editando, setEditando] = useState<Producto | null>(null);
+  const [nuevo, setNuevo] = useState<PedidoNuevo | null>(null);
   const [subiendo, setSubiendo] = useState(false);
   const [aviso, setAviso] = useState('');
 
@@ -80,7 +119,7 @@ export default function AdminApp() {
   const cargar = useCallback(async () => {
     if (!supabase) return;
     const [p, pr] = await Promise.all([
-      supabase.from('pedidos').select('*').order('created_at', { ascending: false }).limit(100),
+      supabase.from('pedidos').select('*').order('created_at', { ascending: false }).limit(200),
       supabase.from('productos').select('*').order('orden', { ascending: true }),
     ]);
     if (p.data) setPedidos(p.data as Pedido[]);
@@ -90,6 +129,12 @@ export default function AdminApp() {
   useEffect(() => {
     if (session) void cargar();
   }, [session, cargar]);
+
+  useEffect(() => {
+    if (!aviso) return;
+    const t = setTimeout(() => setAviso(''), 3000);
+    return () => clearTimeout(t);
+  }, [aviso]);
 
   async function entrar(e: FormEvent) {
     e.preventDefault();
@@ -119,6 +164,54 @@ export default function AdminApp() {
     await supabase.from('pedidos').delete().eq('id', id);
   }
 
+  async function copiar(p: Pedido) {
+    const texto = [
+      `Pedido de ${p.cliente}`,
+      ...(p.items || []).map((i) => `${i.cantidad}× ${i.nombre} — ${i.precio}`),
+      p.total != null ? `Total: $${p.total}` : '',
+      p.pago ? `Pago: ${p.pago}` : '',
+      p.nota ? `Nota: ${p.nota}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    try {
+      await navigator.clipboard.writeText(texto);
+      setAviso('Pedido copiado');
+    } catch {
+      setError('No se pudo copiar');
+    }
+  }
+
+  async function guardarPedido() {
+    if (!supabase || !nuevo) return;
+    if (!nuevo.cliente.trim() || nuevo.lineas.length === 0) {
+      setError('Falta el cliente o los productos.');
+      return;
+    }
+    setSubiendo(true);
+    setError('');
+    const total = nuevo.lineas.reduce((s, l) => s + precioNum(l.precio) * l.cantidad, 0);
+    const { error } = await supabase.from('pedidos').insert({
+      cliente: nuevo.cliente.trim(),
+      telefono: nuevo.telefono.trim() || null,
+      items: nuevo.lineas,
+      total,
+      nota: nuevo.nota.trim() || null,
+      estado: 'nuevo',
+      origen: nuevo.origen,
+      pago: nuevo.pago,
+    });
+    if (error) {
+      setError(error.message);
+      setSubiendo(false);
+      return;
+    }
+    setNuevo(null);
+    setAviso('Pedido cargado');
+    await cargar();
+    setSubiendo(false);
+  }
+
   async function guardarProducto(p: Producto) {
     if (!supabase) return;
     setSubiendo(true);
@@ -126,11 +219,9 @@ export default function AdminApp() {
     const esNuevo = !productos.some((x) => x.id === p.id);
     const id = p.id || crypto.randomUUID();
     const fila = { ...p, id, orden: Number(p.orden) || 99 };
-
     const { error } = esNuevo
       ? await supabase.from('productos').insert(fila)
       : await supabase.from('productos').update(fila).eq('id', id);
-
     if (error) {
       setError(error.message);
       setSubiendo(false);
@@ -148,12 +239,19 @@ export default function AdminApp() {
     await cargar();
   }
 
+  async function toggleProducto(p: Producto, campo: 'activo' | 'destacado') {
+    if (!supabase) return;
+    const valor = !p[campo];
+    setProductos((prev) => prev.map((x) => (x.id === p.id ? { ...x, [campo]: valor } : x)));
+    await supabase.from('productos').update({ [campo]: valor }).eq('id', p.id);
+  }
+
   async function subirFoto(file: File) {
     if (!supabase || !editando) return;
     setSubiendo(true);
     const id = editando.id || crypto.randomUUID();
     const blob = await optimizarImagen(file);
-    const ext = blob.type === 'image/webp' ? 'webp' : (file.name.split('.').pop() || 'jpg');
+    const ext = blob.type === 'image/webp' ? 'webp' : file.name.split('.').pop() || 'jpg';
     const path = `${id}.${ext}`;
     const { error } = await supabase.storage
       .from('productos')
@@ -172,9 +270,20 @@ export default function AdminApp() {
     setSubiendo(false);
   }
 
-  async function salir() {
-    await supabase?.auth.signOut();
-  }
+  const visibles = useMemo(() => {
+    if (filtro === 'todos') return pedidos;
+    if (filtro === 'hoy') return pedidos.filter((p) => esHoy(p.created_at));
+    return pedidos.filter((p) => p.estado === filtro);
+  }, [pedidos, filtro]);
+
+  const resumen = useMemo(() => {
+    const deHoy = pedidos.filter((p) => esHoy(p.created_at) && p.estado !== 'cancelado');
+    return {
+      total: deHoy.reduce((s, p) => s + (Number(p.total) || 0), 0),
+      cantidad: deHoy.length,
+      nuevos: pedidos.filter((p) => p.estado === 'nuevo').length,
+    };
+  }, [pedidos]);
 
   if (!supabase) {
     return (
@@ -246,7 +355,7 @@ export default function AdminApp() {
             className={tab === 'pedidos' ? 'adm-tab is-on' : 'adm-tab'}
             onClick={() => setTab('pedidos')}
           >
-            Pedidos
+            Pedidos{resumen.nuevos > 0 && <span className="adm-badge">{resumen.nuevos}</span>}
           </button>
           <button
             className={tab === 'productos' ? 'adm-tab is-on' : 'adm-tab'}
@@ -255,7 +364,7 @@ export default function AdminApp() {
             Carta
           </button>
         </nav>
-        <button className="adm-tab" onClick={salir}>
+        <button className="adm-tab" onClick={() => supabase?.auth.signOut()}>
           Salir
         </button>
       </header>
@@ -265,22 +374,49 @@ export default function AdminApp() {
 
       {tab === 'pedidos' && (
         <section className="adm-sec">
-          <div className="adm-sec-head">
-            <h2>Pedidos</h2>
-            <button className="adm-btn" onClick={cargar}>
-              Actualizar
+          <div className="adm-resumen">
+            <div>
+              <span>Hoy</span>
+              <strong>${resumen.total}</strong>
+              <small>{resumen.cantidad === 1 ? '1 pedido' : `${resumen.cantidad} pedidos`}</small>
+            </div>
+            <div>
+              <span>Sin atender</span>
+              <strong>{resumen.nuevos}</strong>
+              <small>pedidos nuevos</small>
+            </div>
+          </div>
+
+          <div className="adm-filtros">
+            {(['hoy', 'nuevo', 'preparando', 'listo', 'todos'] as const).map((f) => (
+              <button
+                key={f}
+                className={filtro === f ? 'adm-chip is-on' : 'adm-chip'}
+                onClick={() => setFiltro(f)}
+              >
+                {f}
+              </button>
+            ))}
+            <button className="adm-btn adm-btn--primary adm-nuevo" onClick={() => setNuevo({ ...NUEVO_VACIO })}>
+              + Pedido
             </button>
           </div>
 
-          {pedidos.length === 0 && <p className="adm-mute">Todavía no hay pedidos.</p>}
+          {visibles.length === 0 && <p className="adm-mute">No hay pedidos en este filtro.</p>}
 
           <ul className="adm-pedidos">
-            {pedidos.map((p) => (
+            {visibles.map((p) => (
               <li key={p.id} className={`adm-pedido is-${p.estado}`}>
                 <div className="adm-pedido-top">
                   <div>
                     <strong>{p.cliente}</strong>
-                    <span className="adm-mute">{hora(p.created_at)}</span>
+                    <span className="adm-mute">
+                      {hora(p.created_at)}
+                      {p.origen && p.origen !== 'web' && (
+                        <em className={`adm-origen is-${p.origen}`}>{p.origen}</em>
+                      )}
+                      {p.pago && <em className="adm-pago">{p.pago}</em>}
+                    </span>
                   </div>
                   <span className={`adm-estado is-${p.estado}`}>{p.estado}</span>
                 </div>
@@ -291,7 +427,7 @@ export default function AdminApp() {
                       <span>
                         {it.cantidad}× {it.nombre}
                       </span>
-                      <span className="adm-mute">{it.precio}</span>
+                      <span className="adm-mute">${precioNum(it.precio) * it.cantidad}</span>
                     </li>
                   ))}
                 </ul>
@@ -314,6 +450,9 @@ export default function AdminApp() {
                       WhatsApp
                     </a>
                   )}
+                  <button className="adm-btn" onClick={() => copiar(p)}>
+                    Copiar
+                  </button>
                   {p.total != null && <strong className="adm-total">${p.total}</strong>}
                 </div>
 
@@ -341,25 +480,40 @@ export default function AdminApp() {
         <section className="adm-sec">
           <div className="adm-sec-head">
             <h2>Carta</h2>
-            <button className="adm-btn adm-btn--primary" onClick={() => setEditando({ ...VACIO })}>
-              Nuevo
-            </button>
+            <div className="adm-acciones">
+              <button className="adm-btn" onClick={cargar}>
+                Actualizar
+              </button>
+              <button className="adm-btn adm-btn--primary" onClick={() => setEditando({ ...VACIO })}>
+                Nuevo
+              </button>
+            </div>
           </div>
 
           <ul className="adm-productos">
             {productos.map((p) => (
               <li key={p.id}>
                 <div className="adm-prod">
-                  {p.imagen_url ? (
-                    <img src={p.imagen_url} alt="" />
-                  ) : (
-                    <div className="adm-prod-ph" />
-                  )}
+                  {p.imagen_url ? <img src={p.imagen_url} alt="" /> : <div className="adm-prod-ph" />}
                   <div className="adm-prod-info">
                     <strong>{p.nombre}</strong>
                     <span className="adm-mute">
                       {p.categoria} · {p.precio}
                     </span>
+                    <div className="adm-toggles">
+                      <button
+                        className={p.activo ? 'adm-mini is-on' : 'adm-mini'}
+                        onClick={() => toggleProducto(p, 'activo')}
+                      >
+                        {p.activo ? 'Visible' : 'Oculto'}
+                      </button>
+                      <button
+                        className={p.destacado ? 'adm-mini is-on' : 'adm-mini'}
+                        onClick={() => toggleProducto(p, 'destacado')}
+                      >
+                        ★ Destacado
+                      </button>
+                    </div>
                   </div>
                   <button className="adm-btn" onClick={() => setEditando({ ...p })}>
                     Editar
@@ -369,6 +523,155 @@ export default function AdminApp() {
             ))}
           </ul>
         </section>
+      )}
+
+      {nuevo && (
+        <div className="adm-modal" role="dialog" aria-modal="true">
+          <form
+            className="adm-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void guardarPedido();
+            }}
+          >
+            <h2>Nuevo pedido</h2>
+
+            <div className="adm-row">
+              <label>
+                Cliente
+                <input
+                  value={nuevo.cliente}
+                  onChange={(e) => setNuevo({ ...nuevo, cliente: e.target.value })}
+                  placeholder="Nombre"
+                  required
+                />
+              </label>
+              <label>
+                Teléfono
+                <input
+                  value={nuevo.telefono}
+                  onChange={(e) => setNuevo({ ...nuevo, telefono: e.target.value })}
+                  inputMode="tel"
+                  placeholder="0414…"
+                />
+              </label>
+            </div>
+
+            <div className="adm-row">
+              <label>
+                Pago
+                <select
+                  value={nuevo.pago}
+                  onChange={(e) => setNuevo({ ...nuevo, pago: e.target.value })}
+                >
+                  {PAGOS.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Origen
+                <select
+                  value={nuevo.origen}
+                  onChange={(e) =>
+                    setNuevo({ ...nuevo, origen: e.target.value as 'whatsapp' | 'manual' })
+                  }
+                >
+                  <option value="whatsapp">WhatsApp</option>
+                  <option value="manual">Mostrador</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="adm-lineas">
+              {nuevo.lineas.length === 0 && <p className="adm-mute">Agregá productos abajo.</p>}
+              {nuevo.lineas.map((l, i) => (
+                <div key={i} className="adm-linea">
+                  <span>
+                    {l.cantidad}× {l.nombre}
+                  </span>
+                  <span>
+                    ${precioNum(l.precio) * l.cantidad}
+                    <button
+                      type="button"
+                      className="adm-x"
+                      onClick={() =>
+                        setNuevo({ ...nuevo, lineas: nuevo.lineas.filter((_, j) => j !== i) })
+                      }
+                      aria-label="Quitar"
+                    >
+                      ×
+                    </button>
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="adm-addlinea">
+              <select id="prod-sel" defaultValue="">
+                <option value="" disabled>
+                  Agregar producto…
+                </option>
+                {productos
+                  .filter((p) => p.activo)
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.nombre} — {p.precio}
+                    </option>
+                  ))}
+              </select>
+              <input id="prod-cant" type="number" min="1" defaultValue="1" />
+              <button
+                type="button"
+                className="adm-btn"
+                onClick={() => {
+                  const sel = document.getElementById('prod-sel') as HTMLSelectElement;
+                  const cant = document.getElementById('prod-cant') as HTMLInputElement;
+                  const prod = productos.find((p) => p.id === sel.value);
+                  const cantidad = Math.max(1, Number(cant.value) || 1);
+                  if (!prod) return;
+                  setNuevo({
+                    ...nuevo,
+                    lineas: [
+                      ...nuevo.lineas,
+                      { nombre: prod.nombre, precio: prod.precio, cantidad },
+                    ],
+                  });
+                  sel.value = '';
+                  cant.value = '1';
+                }}
+              >
+                Sumar
+              </button>
+            </div>
+
+            <label>
+              Nota
+              <textarea
+                rows={2}
+                value={nuevo.nota}
+                onChange={(e) => setNuevo({ ...nuevo, nota: e.target.value })}
+                placeholder="Sin cebolla, entregar a las 7…"
+              />
+            </label>
+
+            <p className="adm-total-linea">
+              Total:{' '}
+              <strong>
+                ${nuevo.lineas.reduce((s, l) => s + precioNum(l.precio) * l.cantidad, 0)}
+              </strong>
+            </p>
+
+            <div className="adm-form-foot">
+              <button type="button" className="adm-btn" onClick={() => setNuevo(null)}>
+                Cancelar
+              </button>
+              <button className="adm-btn adm-btn--primary" disabled={subiendo}>
+                {subiendo ? 'Guardando…' : 'Guardar pedido'}
+              </button>
+            </div>
+          </form>
+        </div>
       )}
 
       {editando && (

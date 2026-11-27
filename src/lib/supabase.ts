@@ -31,5 +31,7 @@ export type Pedido = {
   total: number | null;
   nota: string | null;
   estado: string;
+  origen: string | null;
+  pago: string | null;
   created_at: string;
 };

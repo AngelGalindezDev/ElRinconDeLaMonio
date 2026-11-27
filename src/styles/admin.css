@@ -478,3 +478,180 @@ body {
 .adm-pass-btn:hover {
   color: var(--accent);
 }
+
+/* ---------- resumen, filtros y extras ---------- */
+
+.adm-resumen {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.adm-resumen > div {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adm-resumen span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.adm-resumen strong {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+
+.adm-resumen small {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.adm-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.adm-nuevo {
+  margin-left: auto;
+}
+
+.adm-badge {
+  display: inline-block;
+  margin-left: 6px;
+  min-width: 18px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.65rem;
+  line-height: 1.4;
+}
+
+.adm-origen,
+.adm-pago {
+  font-style: normal;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+
+.adm-origen.is-whatsapp {
+  background: color-mix(in srgb, #25d366 22%, transparent);
+  color: #128c4a;
+}
+
+.adm-pago {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+.adm-acciones {
+  display: flex;
+  gap: 8px;
+}
+
+.adm-toggles {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.adm-mini {
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.adm-mini.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.adm-lineas {
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adm-linea {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.adm-x {
+  margin-left: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.adm-addlinea {
+  display: grid;
+  grid-template-columns: 1fr 64px auto;
+  gap: 8px;
+}
+
+.adm-addlinea select,
+.adm-addlinea input,
+.adm select {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 10px;
+  min-width: 0;
+}
+
+.adm-total-linea {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.adm-total-linea strong {
+  font-size: 1.3rem;
+  color: var(--accent);
+}

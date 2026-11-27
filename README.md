@@ -47,8 +47,14 @@ Las imágenes actuales son ilustraciones de reemplazo generadas con
 
 ## Panel de administración (`/panel`)
 
-App para el celular: ver pedidos y editar la carta (nombre, precio, descripción, foto,
-destacado, visible). Usa Supabase para base de datos, login y fotos.
+App para el celular. Usa Supabase para base de datos, login y fotos.
+
+- **Pedidos:** resumen del día (total y cantidad), filtros (hoy, nuevos, preparando,
+  listos, todos), estados, llamar/WhatsApp, copiar resumen y borrar.
+- **Pedido manual:** para los que llegan por WhatsApp o mostrador. Elegís productos,
+  cantidades, forma de pago y origen; calcula el total solo.
+- **Carta:** crear/editar productos, precio, descripción, orden, foto; toggles rápidos
+  de visible y destacado.
 
 ### Puesta en marcha (una sola vez)
 

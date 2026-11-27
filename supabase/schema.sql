@@ -29,10 +29,15 @@ create table if not exists public.pedidos (
   nota text,
   estado text not null default 'nuevo'
     check (estado in ('nuevo', 'preparando', 'listo', 'entregado', 'cancelado')),
+  origen text not null default 'web'
+    check (origen in ('web', 'whatsapp', 'manual')),
+  pago text,
+  actualizado_at timestamptz,
   created_at timestamptz not null default now()
 );
 
 create index if not exists pedidos_created_at_idx on public.pedidos (created_at desc);
+create index if not exists pedidos_estado_idx on public.pedidos (estado);
 
 -- ---------- seguridad ----------
 alter table public.productos enable row level security;
