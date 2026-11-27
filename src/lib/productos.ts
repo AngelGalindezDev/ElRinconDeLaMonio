@@ -30,7 +30,10 @@ export async function getProductos(): Promise<ProductoWeb[]> {
     if (!res.ok) return fallback;
     const rows = await res.json();
     if (!Array.isArray(rows) || rows.length === 0) return fallback;
-    return rows as ProductoWeb[];
+
+    // mientras no haya foto subida, usa la imagen de reemplazo local por nombre
+    const porNombre = new Map(fallback.map((p) => [p.nombre, p.imagen]));
+    return rows.map((r: ProductoWeb) => ({ ...r, imagen: porNombre.get(r.nombre) }));
   } catch {
     return fallback;
   }
