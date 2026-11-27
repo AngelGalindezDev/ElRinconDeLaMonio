@@ -78,7 +78,7 @@ export default function AdminApp() {
       email,
       password: pass.startsWith('rincon') ? pass : `rincon${pass}`,
     });
-    if (error) setError('Email o contraseña incorrectos.');
+    if (error) setError('Usuario o contraseña incorrectos.');
     setCargando(false);
   }
 
@@ -173,7 +173,7 @@ export default function AdminApp() {
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
-              placeholder="magda o magda@rincon.local"
+              placeholder="Usuario"
               required
             />
           </label>
