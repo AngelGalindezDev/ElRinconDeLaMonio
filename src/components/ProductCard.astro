@@ -14,9 +14,11 @@ interface Producto {
 
 interface Props {
   producto: Producto;
+  class?: string;
+  style?: string;
 }
 
-const { producto } = Astro.props;
+const { producto, class: className = '', style } = Astro.props;
 
 const imagenes = import.meta.glob<{ default: ImageMetadata }>('../assets/productos/*.jpg', {
   eager: true,
@@ -27,7 +29,8 @@ const img = producto.imagen
 ---
 
 <a
-  class="producto"
+  class={`producto ${className}`}
+  style={style}
   href={waLink(`Hola! Vi la web y quería consultar por ${producto.nombre}.`)}
   target="_blank"
   rel="noopener"

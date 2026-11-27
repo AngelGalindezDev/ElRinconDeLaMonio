@@ -80,5 +80,28 @@ const schema = {
   <body>
     <div class="bg-texture" aria-hidden="true"></div>
     <slot />
+    <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+    <script is:inline>
+      (() => {
+        const els = document.querySelectorAll('.reveal');
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!('IntersectionObserver' in window) || reduce) {
+          els.forEach((el) => el.classList.add('is-in'));
+          return;
+        }
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+        );
+        els.forEach((el) => io.observe(el));
+      })();
+    </script>
   </body>
 </html>
