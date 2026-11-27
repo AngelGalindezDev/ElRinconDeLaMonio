@@ -1,0 +1,54 @@
+---
+import { Image } from 'astro:assets';
+import { waLink } from '../lib/whatsapp';
+
+interface Producto {
+  id: string;
+  nombre: string;
+  categoria: string;
+  precio: string;
+  descripcion: string;
+  imagen: string;
+  destacado?: boolean;
+}
+
+interface Props {
+  producto: Producto;
+}
+
+const { producto } = Astro.props;
+
+const imagenes = import.meta.glob<{ default: ImageMetadata }>('../assets/productos/*.jpg', {
+  eager: true,
+});
+const img = imagenes[`../assets/productos/${producto.imagen}`]?.default;
+---
+
+<a
+  class="producto"
+  href={waLink(`Hola! Vi la web y quería consultar por ${producto.nombre}.`)}
+  target="_blank"
+  rel="noopener"
+  aria-label={`Consultar por ${producto.nombre} por WhatsApp`}
+>
+  <div class="producto__media">
+    {
+      img && (
+        <Image
+          src={img}
+          alt={producto.nombre}
+          widths={[320, 480, 720]}
+          sizes="(min-width: 1000px) 300px, (min-width: 640px) 45vw, 90vw"
+          loading="lazy"
+        />
+      )
+    }
+  </div>
+
+  <div class="producto__body">
+    <span class="producto__cat">{producto.categoria}</span>
+    <h3 class="producto__name">{producto.nombre}</h3>
+    <p class="producto__desc">{producto.descripcion}</p>
+    <span class="producto__price">{producto.precio}</span>
+  </div>
+</a>

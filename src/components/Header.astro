@@ -1,0 +1,26 @@
+---
+import Bow from './Bow.astro';
+import IconWhatsApp from './IconWhatsApp.astro';
+import negocio from '../data/negocio.json';
+import { waLink } from '../lib/whatsapp';
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href="/">
+      <Bow class="brand__bow" />
+      <span>{negocio.nombre}</span>
+    </a>
+
+    <nav class="nav" aria-label="Secciones">
+      <a href="#carta">La carta</a>
+      <a href="#sobre">Sobre la Moño</a>
+      <a href="#visita">Dónde encontrarnos</a>
+    </nav>
+
+    <a class="btn btn--primary" href={waLink()} target="_blank" rel="noopener">
+      <IconWhatsApp class="btn__icon" />
+      Pedir
+    </a>
+  </div>
+</header>

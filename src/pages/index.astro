@@ -1,0 +1,200 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Bow from '../components/Bow.astro';
+import IconWhatsApp from '../components/IconWhatsApp.astro';
+
+import negocio from '../data/negocio.json';
+import productos from '../data/productos.json';
+import { waLink } from '../lib/whatsapp';
+
+import heroImg from '../assets/hero.jpg';
+import sobreImg from '../assets/sobre.jpg';
+
+const destacados = productos.filter((p) => p.destacado).slice(0, 3);
+---
+
+<Layout>
+  <Header />
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero__grid">
+        <div class="hero__copy">
+          <span class="eyebrow">
+            <Bow style="width:22px;height:14px;color:var(--gold)" />
+            {negocio.bajada} · {negocio.ciudad}
+          </span>
+
+          <h1 class="hero__title">El Rincón de la <em>Moño</em></h1>
+
+          <p class="hero__text">
+            {negocio.descripcion}
+          </p>
+
+          <div class="hero__actions">
+            <a class="btn btn--primary" href={waLink()} target="_blank" rel="noopener">
+              <IconWhatsApp class="btn__icon" />
+              Pedir por WhatsApp
+            </a>
+            <a class="btn btn--ghost" href="#carta">Ver la carta</a>
+          </div>
+
+          <div class="hero__meta">
+            <span>Pedidos con 48 h</span>
+            <span>Retiro en {negocio.ciudad}</span>
+            <span>Delivery a coordinar</span>
+          </div>
+        </div>
+
+        <div class="hero__media">
+          <Image
+            src={heroImg}
+            alt="Torta artesanal de El Rincón de la Moño"
+            widths={[480, 720, 960]}
+            sizes="(min-width: 880px) 45vw, 90vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Destacados -->
+    <section class="section section--surface">
+      <div class="wrap">
+        <div class="section__head reveal">
+          <div>
+            <span class="eyebrow">Lo que más sale</span>
+            <h2 class="section__title" style="margin-top:10px">Los favoritos de la casa</h2>
+          </div>
+          <a class="btn btn--ghost" href="#carta">Ver todo</a>
+        </div>
+
+        <div class="grid grid--3">
+          {destacados.map((p) => <ProductCard producto={p} />)}
+        </div>
+      </div>
+    </section>
+
+    <!-- Carta -->
+    <section class="section" id="carta">
+      <div class="wrap">
+        <div class="section__head reveal">
+          <div>
+            <span class="eyebrow">La carta</span>
+            <h2 class="section__title" style="margin-top:10px">Todo lo que se hace acá</h2>
+            <p class="section__intro">
+              Toca un producto para consultarlo por WhatsApp. Los precios son de referencia y pueden
+              variar según el tamaño.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid">
+          {productos.map((p) => <ProductCard producto={p} />)}
+        </div>
+      </div>
+    </section>
+
+    <!-- Sobre -->
+    <section class="section section--surface" id="sobre">
+      <div class="wrap split">
+        <div class="split__media reveal">
+          <Image
+            src={sobreImg}
+            alt="La Moño en su cocina"
+            widths={[400, 600, 800]}
+            sizes="(min-width: 880px) 40vw, 90vw"
+            loading="lazy"
+          />
+        </div>
+
+        <div class="reveal">
+          <span class="eyebrow">Sobre la Moño</span>
+          <h2 class="split__title" style="margin-top:12px">
+            Una cocina chica,<br />recetas de toda la vida
+          </h2>
+          <div class="prose">
+            <p>
+              Esto empezó como un hobby: un budín para los cumpleaños, una torta para el domingo.
+              Después vinieron los pedidos de amigas, después los de las amigas de las amigas, y acá
+              estamos.
+            </p>
+            <p>
+              Todo se hace en casa, de a poco y por encargo. Sin conservantes, sin apuro y con
+              ingredientes que elegirías para tu propia mesa.
+            </p>
+          </div>
+          <p class="firma">— La Moño</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visita -->
+    <section class="section" id="visita">
+      <div class="wrap">
+        <div class="section__head reveal">
+          <div>
+            <span class="eyebrow">Dónde encontrarnos</span>
+            <h2 class="section__title" style="margin-top:10px">Pasá a buscar tu pedido</h2>
+          </div>
+        </div>
+
+        <div class="visita">
+          <div class="reveal">
+            <dl class="horarios">
+              {
+                negocio.horarios.map((h) => (
+                  <div>
+                    <dt>{h.dias}</dt>
+                    <dd>{h.horas}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+
+            <div class="contacto">
+              <a class="btn btn--primary" href={waLink()} target="_blank" rel="noopener">
+                <IconWhatsApp class="btn__icon" />
+                Escribinos
+              </a>
+              <a class="btn btn--ghost" href={negocio.instagram} target="_blank" rel="noopener">
+                Instagram
+              </a>
+            </div>
+          </div>
+
+          <div class="lugar reveal">
+            <Bow class="lugar__bow" />
+            <span class="eyebrow">El rincón</span>
+            <h3>Villa Crespo</h3>
+            <p>{negocio.direccion}</p>
+            <p>Retiro con turno previo. Delivery a coordinar en {negocio.ciudad}.</p>
+            <div style="margin-top:14px">
+              <a class="btn btn--ghost" href={negocio.mapaLink} target="_blank" rel="noopener">
+                Abrir en Google Maps
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+
+  <a
+    class="wa-float"
+    href={waLink()}
+    target="_blank"
+    rel="noopener"
+    aria-label="Escribinos por WhatsApp"
+  >
+    <IconWhatsApp />
+  </a>
+</Layout>

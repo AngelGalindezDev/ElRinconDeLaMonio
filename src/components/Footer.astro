@@ -1,0 +1,35 @@
+---
+import Bow from './Bow.astro';
+import IconWhatsApp from './IconWhatsApp.astro';
+import negocio from '../data/negocio.json';
+import { waLink } from '../lib/whatsapp';
+
+const anio = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <div>
+        <p class="footer__brand">{negocio.nombre}</p>
+        <p style="margin-top:6px;font-size:.85rem;opacity:.65">
+          {negocio.bajada} · {negocio.ciudad}
+        </p>
+      </div>
+
+      <nav class="footer__links" aria-label="Contacto">
+        <a href={waLink()} target="_blank" rel="noopener">
+          <IconWhatsApp style="width:1em;height:1em;vertical-align:-.12em" />
+          WhatsApp
+        </a>
+        <a href={negocio.instagram} target="_blank" rel="noopener">Instagram</a>
+        <a href="#carta">La carta</a>
+      </nav>
+    </div>
+
+    <div class="footer__bottom">
+      <p>© {anio} {negocio.nombre}. Todos los derechos reservados.</p>
+      <p>Hecho con <Bow style="width:1.1em;height:.8em;vertical-align:-.1em;color:#d89b4a" /> en {negocio.ciudad}.</p>
+    </div>
+  </div>
+</footer>
