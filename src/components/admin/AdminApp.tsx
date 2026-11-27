@@ -101,7 +101,7 @@ export default function AdminApp() {
       : `${usuario.trim().toLowerCase()}@rincon.local`;
     const { error } = await supabase.auth.signInWithPassword({
       email,
-      password: pass.startsWith('rincon') ? pass : `rincon${pass}`,
+      password: /^\d{4}$/.test(pass) ? `rincon${pass}` : pass,
     });
     if (error) setError('Usuario o contraseña incorrectos.');
     setCargando(false);
@@ -200,7 +200,7 @@ export default function AdminApp() {
             <input
               type="text"
               value={usuario}
-              onChange={(e) => setUsuario(e.target.value)}
+              onChange={(e) => setUsuario(e.target.value.toLowerCase())}
               autoComplete="username"
               autoCapitalize="none"
               spellCheck={false}
@@ -216,7 +216,6 @@ export default function AdminApp() {
                 value={pass}
                 onChange={(e) => setPass(e.target.value)}
                 autoComplete="current-password"
-                inputMode="numeric"
                 required
               />
               <button
