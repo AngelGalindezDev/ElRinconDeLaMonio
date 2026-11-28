@@ -797,6 +797,16 @@ export default function AdminApp() {
                       WhatsApp
                     </a>
                   )}
+                  {p.comprobante_url && (
+                    <a
+                      className="adm-btn"
+                      href={p.comprobante_url}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      Comprobante
+                    </a>
+                  )}
                   <button className="adm-btn" onClick={() => copiar(p)}>
                     Copiar
                   </button>

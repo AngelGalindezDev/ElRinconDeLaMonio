@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { traerProductos } from '../lib/productosCliente';
 
@@ -129,6 +129,9 @@ export default function Carrito({
     hayPagoMovil ? 'pagomovil' : 'recibir',
   );
   const [copiado, setCopiado] = useState('');
+  const [referencia, setReferencia] = useState('');
+  const [archivo, setArchivo] = useState<File | null>(null);
+  const [preview, setPreview] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [ok, setOk] = useState(false);
   const [enviado, setEnviado] = useState<Enviado | null>(null);
@@ -206,6 +209,8 @@ export default function Carrito({
         setOk(false);
         setEnviado(null);
         setPaso('datos');
+    setReferencia('');
+    quitarCaptura();
         setAbierto(true);
         return;
       }
@@ -213,6 +218,8 @@ export default function Carrito({
         e.preventDefault();
         setOk(false);
         setPaso('datos');
+    setReferencia('');
+    quitarCaptura();
         setAbierto(true);
       }
     };
@@ -240,6 +247,59 @@ export default function Carrito({
         .map((l) => (l.nombre === p.nombre ? { ...l, cantidad: l.cantidad + delta } : l))
         .filter((l) => l.cantidad > 0);
     });
+  }
+
+  // achica la captura antes de subirla (las fotos del celular pesan mucho)
+  async function achicar(file: File): Promise<Blob> {
+    try {
+      const bitmap = await createImageBitmap(file);
+      const max = 1000;
+      const escala = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bitmap.width * escala);
+      canvas.height = Math.round(bitmap.height * escala);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return file;
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return await new Promise<Blob>((res) =>
+        canvas.toBlob((b) => res(b || file), 'image/jpeg', 0.82),
+      );
+    } catch {
+      return file;
+    }
+  }
+
+  async function subirComprobante(file: File): Promise<string | null> {
+    if (!supabase) return null;
+    const blob = await achicar(file);
+    const ruta = `${crypto.randomUUID()}.jpg`;
+    const { error } = await supabase.storage
+      .from('comprobantes')
+      .upload(ruta, blob, { contentType: 'image/jpeg' });
+    if (error) return null;
+    const { data } = supabase.storage.from('comprobantes').getPublicUrl(ruta);
+    return data.publicUrl;
+  }
+
+  function elegirCaptura(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setError('La captura tiene que ser una imagen.');
+      return;
+    }
+    if (file.size > 12 * 1024 * 1024) {
+      setError('La imagen es muy pesada (máximo 12 MB).');
+      return;
+    }
+    setError('');
+    setArchivo(file);
+    setPreview(URL.createObjectURL(file));
+  }
+
+  function quitarCaptura() {
+    setArchivo(null);
+    setPreview('');
   }
 
   // formato que pide el banco: código, cédula, teléfono y monto (uno por línea)
@@ -280,10 +340,36 @@ export default function Carrito({
       setError('No se pudo conectar. Escribinos por WhatsApp.');
       return;
     }
+    const conPagoMovil = metodo === 'pagomovil' && hayPagoMovil;
+
+    if (conPagoMovil) {
+      if (referencia.trim().length < 4) {
+        setError('Poné el número de referencia del pago.');
+        return;
+      }
+      if (!archivo) {
+        setError('Adjuntá la captura del pago.');
+        return;
+      }
+    }
+
     setEnviando(true);
     setError('');
+
+    let comprobante: string | null = null;
+    if (conPagoMovil && archivo) {
+      comprobante = await subirComprobante(archivo);
+      if (!comprobante) {
+        setEnviando(false);
+        setError('No pudimos subir la captura. Probá de nuevo.');
+        return;
+      }
+    }
+
     const codigo = nuevoCodigo();
-    const pagoTexto = metodo === 'pagomovil' && hayPagoMovil ? 'Pago Móvil' : 'Al recibir';
+    const pagoTexto = conPagoMovil
+      ? `Pago Móvil · ${referencia.trim()}`
+      : 'Al recibir';
 
     const { error } = await supabase.from('pedidos').insert({
       cliente: nombre.trim(),
@@ -298,6 +384,7 @@ export default function Carrito({
       estado: 'nuevo',
       origen: 'web',
       pago: pagoTexto,
+      comprobante_url: comprobante,
       codigo,
     });
     setEnviando(false);
@@ -318,6 +405,8 @@ export default function Carrito({
     setOk(true);
     setLineas([]);
     setPaso('datos');
+    setReferencia('');
+    quitarCaptura();
 
     // la nota era para este pedido: se borra. Nombre y teléfono quedan.
     setNota('');
@@ -484,8 +573,39 @@ export default function Carrito({
                       {copiado === 'todo' ? '¡Copiado!' : 'Copiar datos'}
                     </button>
 
+                    <label className="cart-ref">
+                      Número de referencia
+                      <input
+                        value={referencia}
+                        onChange={(e) => setReferencia(e.target.value)}
+                        inputMode="numeric"
+                        placeholder="12345678"
+                      />
+                    </label>
+
+                    <div className="cart-captura">
+                      <span className="cart-captura__label">Captura del pago</span>
+                      {preview ? (
+                        <div className="cart-captura__vista">
+                          <img src={preview} alt="Comprobante del pago" />
+                          <button
+                            type="button"
+                            className="cart-captura__quitar"
+                            onClick={quitarCaptura}
+                          >
+                            Quitar
+                          </button>
+                        </div>
+                      ) : (
+                        <label className="cart-captura__subir">
+                          <input type="file" accept="image/*" onChange={elegirCaptura} />
+                          <span>Subir captura</span>
+                        </label>
+                      )}
+                    </div>
+
                     <p className="cart-hint">
-                      Pegalos en tu banco y mandanos el comprobante por WhatsApp.
+                      Pagá el monto y adjuntá la captura: así confirmamos tu pedido al toque.
                     </p>
                   </>
                 ) : (

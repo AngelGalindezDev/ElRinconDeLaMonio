@@ -81,6 +81,7 @@ export type Pedido = {
   origen: string | null;
   pago: string | null;
   codigo: string | null;
+  comprobante_url: string | null;
   created_at: string;
 };
 

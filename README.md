@@ -61,6 +61,10 @@ Los productos nuevos aparecen y los ocultos desaparecen. El carrito usa la misma
 Cada pedido web recibe un **código de 6 letras** (`/home/?c=ABC123#pedido`) para consultar el
 estado durante 12 horas, sin exponer la tabla de pedidos (función `estado_pedido`).
 
+Con Pago Móvil el cliente debe dejar el **número de referencia** y subir la **captura del pago**;
+la imagen se achica en el navegador y se guarda en el bucket `comprobantes`. El panel muestra
+un botón "Comprobante" en el pedido.
+
 El **Pago Móvil** se configura en `src/data/negocio.json` → `pagoMovil` (banco, teléfono,
 cédula y titular). Mientras esos campos estén vacíos, el paso de pago muestra solo
 "Al recibir". Al completarlos aparece la opción Pago Móvil con el monto en bolívares.
