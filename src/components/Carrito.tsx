@@ -343,8 +343,8 @@ export default function Carrito({
     const conPagoMovil = metodo === 'pagomovil' && hayPagoMovil;
 
     if (conPagoMovil) {
-      if (referencia.trim().length < 4) {
-        setError('Poné el número de referencia del pago.');
+      if (referencia.trim().length !== 4) {
+        setError('La referencia son 4 números.');
         return;
       }
       if (!archivo) {
@@ -602,9 +602,13 @@ export default function Carrito({
                       Número de referencia
                       <input
                         value={referencia}
-                        onChange={(e) => setReferencia(e.target.value)}
+                        onChange={(e) =>
+                          setReferencia(e.target.value.replace(/\D/g, '').slice(0, 4))
+                        }
                         inputMode="numeric"
-                        placeholder="12345678"
+                        maxLength={4}
+                        placeholder="0000"
+                        aria-label="Número de referencia de 4 dígitos"
                       />
                     </label>
 
