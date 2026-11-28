@@ -3,7 +3,7 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://elrincondelamono.com.ar',
+  site: 'https://elrincondelamono.pages.dev',
   integrations: [
     react(),
     sitemap({ filter: (page) => !/\/(panel|admin)\/?$/.test(page) }),
