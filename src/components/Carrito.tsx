@@ -4,6 +4,11 @@ import { supabase } from '../lib/supabase';
 type Prod = { id: string; nombre: string; precio: string };
 type Linea = { nombre: string; precio: string; cantidad: number };
 
+type Datos = { nombre: string; telefono: string; nota: string };
+type Enviado = { lineas: Linea[]; total: number; nombre: string; telefono: string; nota: string };
+
+const CLAVE = 'rincon_pedido';
+
 function precioNum(p: string) {
   let s = String(p).replace(/[^0-9.,]/g, '');
   if (s.includes(',') && !s.includes('.')) s = s.replace(',', '.');
@@ -11,7 +16,67 @@ function precioNum(p: string) {
   return Number(s) || 0;
 }
 
-export default function Carrito({ productos }: { productos: Prod[] }) {
+function leerDatos(): Datos {
+  try {
+    const raw = localStorage.getItem(CLAVE);
+    if (!raw) return { nombre: '', telefono: '', nota: '' };
+    const d = JSON.parse(raw) as Partial<Datos>;
+    return {
+      nombre: typeof d.nombre === 'string' ? d.nombre : '',
+      telefono: typeof d.telefono === 'string' ? d.telefono : '',
+      nota: typeof d.nota === 'string' ? d.nota : '',
+    };
+  } catch {
+    return { nombre: '', telefono: '', nota: '' };
+  }
+}
+
+function guardarDatos(d: Datos) {
+  try {
+    localStorage.setItem(CLAVE, JSON.stringify(d));
+  } catch {
+    /* si el navegador no deja guardar, seguimos igual */
+  }
+}
+
+function mensajePedido(e: Enviado) {
+  const lineas = e.lineas
+    .map((l) => {
+      const unitario = precioNum(l.precio);
+      const sub = unitario * l.cantidad;
+      const detalle = l.cantidad > 1 ? ` (${l.precio} c/u)` : '';
+      return `• ${l.cantidad} × ${l.nombre}${detalle} = $${sub}`;
+    })
+    .join('\n');
+
+  const partes = [
+    `Hola, soy ${e.nombre}.`,
+    '',
+    'Quiero hacer este pedido:',
+    '',
+    lineas,
+    '',
+    `Total: $${e.total}`,
+  ];
+
+  if (e.nota.trim()) {
+    partes.push('', `Nota: ${e.nota.trim()}`);
+  }
+
+  if (e.telefono.trim()) {
+    partes.push('', `Mi teléfono: ${e.telefono.trim()}`);
+  }
+
+  return partes.join('\n');
+}
+
+export default function Carrito({
+  productos,
+  whatsapp,
+}: {
+  productos: Prod[];
+  whatsapp: string;
+}) {
   const [lineas, setLineas] = useState<Linea[]>([]);
   const [abierto, setAbierto] = useState(false);
   const [nombre, setNombre] = useState('');
@@ -19,10 +84,24 @@ export default function Carrito({ productos }: { productos: Prod[] }) {
   const [nota, setNota] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [ok, setOk] = useState(false);
+  const [enviado, setEnviado] = useState<Enviado | null>(null);
   const [error, setError] = useState('');
 
   const total = lineas.reduce((s, l) => s + precioNum(l.precio) * l.cantidad, 0);
   const cantidad = lineas.reduce((s, l) => s + l.cantidad, 0);
+
+  // recuperar nombre, teléfono y nota de la visita anterior
+  useEffect(() => {
+    const d = leerDatos();
+    setNombre(d.nombre);
+    setTelefono(d.telefono);
+    setNota(d.nota);
+  }, []);
+
+  // recordar lo que va escribiendo
+  useEffect(() => {
+    guardarDatos({ nombre, telefono, nota });
+  }, [nombre, telefono, nota]);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -42,7 +121,10 @@ export default function Carrito({ productos }: { productos: Prod[] }) {
           }
           return [...prev, { nombre, precio, cantidad: 1 }];
         });
+        // al agregar, guardamos los datos del cliente tal como están
+        guardarDatos({ nombre, telefono, nota });
         setOk(false);
+        setEnviado(null);
         setAbierto(true);
         return;
       }
@@ -54,7 +136,7 @@ export default function Carrito({ productos }: { productos: Prod[] }) {
     };
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
-  }, []);
+  }, [nombre, telefono, nota]);
 
   useEffect(() => {
     document.body.style.overflow = abierto ? 'hidden' : '';
@@ -104,11 +186,25 @@ export default function Carrito({ productos }: { productos: Prod[] }) {
       setError('No pudimos enviar el pedido. Probá de nuevo.');
       return;
     }
+
+    setEnviado({
+      lineas: [...lineas],
+      total,
+      nombre: nombre.trim(),
+      telefono: telefono.trim(),
+      nota,
+    });
     setOk(true);
     setLineas([]);
+
+    // la nota era para este pedido: se borra. Nombre y teléfono quedan.
     setNota('');
+    guardarDatos({ nombre, telefono, nota: '' });
   }
 
+  const linkWhatsApp = enviado
+    ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensajePedido(enviado))}`
+    : '';
 
   return (
     <>
@@ -132,7 +228,7 @@ export default function Carrito({ productos }: { productos: Prod[] }) {
               </button>
             </div>
 
-            {ok ? (
+            {ok && enviado ? (
               <div className="cart-ok">
                 <p className="cart-ok__icon">
                   <svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true">
@@ -141,11 +237,22 @@ export default function Carrito({ productos }: { productos: Prod[] }) {
                 </p>
                 <h3>Pedido recibido</h3>
                 <p>
-                  Te escribimos por WhatsApp para confirmar la entrega. Si querés adelantarlo,
-                  mandanos el resumen.
+                  Ya nos llegó. Si querés adelantarlo, mandanos el resumen por WhatsApp tal como
+                  quedó armado.
                 </p>
+
+                <pre className="cart-resumen">{mensajePedido(enviado)}</pre>
+
                 <div className="cart-ok__actions">
-                  <button className="btn btn--primary" onClick={() => setAbierto(false)}>
+                  <a
+                    className="btn btn--primary"
+                    href={linkWhatsApp}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    Enviar por WhatsApp
+                  </a>
+                  <button className="btn btn--ghost" onClick={() => setAbierto(false)}>
                     Cerrar
                   </button>
                 </div>
