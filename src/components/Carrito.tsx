@@ -39,32 +39,33 @@ function guardarDatos(d: Datos) {
   }
 }
 
+// WhatsApp resalta con *un* asterisco a cada lado (*texto*), no con dos.
 function mensajePedido(e: Enviado) {
   const lineas = e.lineas
     .map((l) => {
       const unitario = precioNum(l.precio);
       const sub = unitario * l.cantidad;
       const detalle = l.cantidad > 1 ? ` (${l.precio} c/u)` : '';
-      return `• ${l.cantidad} × ${l.nombre}${detalle} = $${sub}`;
+      return `• ${l.cantidad} × *${l.nombre}*${detalle} = *$${sub}*`;
     })
     .join('\n');
 
   const partes = [
-    `Hola, soy ${e.nombre}.`,
+    `*Hola, soy ${e.nombre}.*`,
     '',
     'Quiero hacer este pedido:',
     '',
     lineas,
     '',
-    `Total: $${e.total}`,
+    `*Total: $${e.total}*`,
   ];
 
   if (e.nota.trim()) {
-    partes.push('', `Nota: ${e.nota.trim()}`);
+    partes.push('', `*Nota:* ${e.nota.trim()}`);
   }
 
   if (e.telefono.trim()) {
-    partes.push('', `Mi teléfono: ${e.telefono.trim()}`);
+    partes.push('', `*Mi teléfono:* ${e.telefono.trim()}`);
   }
 
   return partes.join('\n');
@@ -241,7 +242,18 @@ export default function Carrito({
                   quedó armado.
                 </p>
 
-                <pre className="cart-resumen">{mensajePedido(enviado)}</pre>
+                {/* se ve como lo va a leer el cliente: los *texto* van en negrita */}
+                <div className="cart-resumen">
+                  {mensajePedido(enviado)
+                    .split(/(\*[^*\n]+\*)/g)
+                    .map((parte, i) =>
+                      parte.startsWith('*') && parte.endsWith('*') && parte.length > 2 ? (
+                        <strong key={i}>{parte.slice(1, -1)}</strong>
+                      ) : (
+                        <span key={i}>{parte}</span>
+                      ),
+                    )}
+                </div>
 
                 <div className="cart-ok__actions">
                   <a
