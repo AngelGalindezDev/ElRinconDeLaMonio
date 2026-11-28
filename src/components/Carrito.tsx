@@ -204,12 +204,19 @@ export default function Carrito({
     };
   }, [abierto]);
 
-  function cambiar(nombre: string, delta: number) {
-    setLineas((prev) =>
-      prev
-        .map((l) => (l.nombre === nombre ? { ...l, cantidad: l.cantidad + delta } : l))
-        .filter((l) => l.cantidad > 0),
-    );
+  function cambiar(p: Prod, delta: number) {
+    setLineas((prev) => {
+      const existe = prev.find((l) => l.nombre === p.nombre);
+      // si todavía no estaba en el pedido, el + lo agrega
+      if (!existe) {
+        return delta > 0
+          ? [...prev, { nombre: p.nombre, precio: p.precio, cantidad: delta }]
+          : prev;
+      }
+      return prev
+        .map((l) => (l.nombre === p.nombre ? { ...l, cantidad: l.cantidad + delta } : l))
+        .filter((l) => l.cantidad > 0);
+    });
   }
 
   async function confirmar() {
@@ -350,13 +357,20 @@ export default function Carrito({
                           <span>{p.precio}</span>
                         </div>
                         <div className="cart-stepper">
-                          {n > 0 && (
-                            <button onClick={() => cambiar(p.nombre, -1)} aria-label="Quitar uno">
-                              −
-                            </button>
-                          )}
-                          {n > 0 && <span>{n}</span>}
-                          <button onClick={() => cambiar(p.nombre, 1)} aria-label="Agregar uno">
+                          <button
+                            type="button"
+                            onClick={() => cambiar(p, -1)}
+                            disabled={n === 0}
+                            aria-label={`Quitar uno de ${p.nombre}`}
+                          >
+                            −
+                          </button>
+                          <span>{n}</span>
+                          <button
+                            type="button"
+                            onClick={() => cambiar(p, 1)}
+                            aria-label={`Agregar uno de ${p.nombre}`}
+                          >
                             +
                           </button>
                         </div>

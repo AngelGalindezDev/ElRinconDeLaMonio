@@ -1309,3 +1309,8 @@ section[id] {
     gap: 8px;
   }
 }
+
+.cart-stepper button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
