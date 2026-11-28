@@ -894,35 +894,16 @@ export default function AdminApp() {
                 {p.nota && <p className="adm-nota">{p.nota}</p>}
 
                 <div className="adm-pedido-foot">
-                  {p.telefono && (
-                    <a className="adm-btn" href={`tel:${p.telefono}`}>
-                      Llamar
-                    </a>
-                  )}
-                  {p.telefono && (
-                    <a
-                      className="adm-btn adm-btn--wa"
-                      href={`https://wa.me/${p.telefono.replace(/\D/g, '')}`}
-                      target="_blank"
-                      rel="noopener"
-                    >
-                      WhatsApp
-                    </a>
-                  )}
                   {p.comprobante_url && (
                     <a
-                      className="adm-btn"
+                      className="adm-comprobante"
                       href={p.comprobante_url}
                       target="_blank"
                       rel="noopener"
+                      title="Ver el comprobante del pago"
                     >
-                      Comprobante
+                      <img src={p.comprobante_url} alt="Comprobante del pago" loading="lazy" />
                     </a>
-                  )}
-                  {p.telefono && (
-                    <button className="adm-btn adm-btn--wa" onClick={() => avisarCliente(p, p.estado)}>
-                      Avisar
-                    </button>
                   )}
                   <button className="adm-btn" onClick={() => copiar(p)}>
                     Copiar
