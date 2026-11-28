@@ -17,6 +17,27 @@ const enlaces = await getNavegacion();
       {enlaces.map((e) => <a href={e.href}>{e.etiqueta}</a>)}
     </nav>
 
-    <button class="btn btn--primary" data-open-cart>Pedir</button>
+    <div class="header-acciones">
+      <a class="header-estado" href="/pedido" aria-label="Ver estado del pedido">
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z" />
+          <path d="M8 6H6.5A1.5 1.5 0 0 0 5 7.5v12A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 17.5 6H16" />
+          <path d="m9 14 2 2 4-4" />
+        </svg>
+        <span>Ver estado</span>
+      </a>
+
+      <button class="btn btn--primary" data-open-cart>Pedir</button>
+    </div>
   </div>
 </header>
