@@ -45,7 +45,7 @@ export function setRecordar(recordar: boolean) {
 }
 
 export const supabase =
-  url && key
+  typeof window !== 'undefined' && url && key
     ? createClient(url, key, {
         auth: { storage: almacen, persistSession: true, autoRefreshToken: true },
       })

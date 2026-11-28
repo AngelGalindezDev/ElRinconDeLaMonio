@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /panel
+Disallow: /admin
+Sitemap: https://elrincondelamono.com.ar/sitemap-index.xml

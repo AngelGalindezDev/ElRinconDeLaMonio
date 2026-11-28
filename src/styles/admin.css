@@ -670,3 +670,22 @@ body {
   width: auto;
   accent-color: var(--accent);
 }
+
+/* filtro por fecha */
+.adm-fechas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.adm-fechas input {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 8px 10px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+}

@@ -184,7 +184,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
   </main>
 
   <Carrito
-    client:load
+    client:only="react"
     productos={productos.map((p) => ({ id: p.id, nombre: p.nombre, precio: p.precio }))}
   />
 

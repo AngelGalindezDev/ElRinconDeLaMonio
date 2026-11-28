@@ -17,6 +17,7 @@
   "type": "module",
   "dependencies": {
     "@astrojs/react": "^7.1.9",
+    "@astrojs/sitemap": "^3.7.6",
     "@supabase/supabase-js": "^2.119.2",
     "astro": "^7.4.13",
     "react": "^19.3.1",

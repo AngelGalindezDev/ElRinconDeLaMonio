@@ -2,6 +2,16 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { supabase, setRecordar, type ItemPedido, type Pedido, type Producto } from '../../lib/supabase';
 
 const ESTADOS = ['nuevo', 'preparando', 'listo', 'entregado', 'cancelado'];
+
+const hoyISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const diaISO = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 const PAGOS = ['Efectivo', 'Pago móvil', 'Transferencia', 'Zelle', 'Por cobrar'];
 
 const VACIO: Producto = {
@@ -96,7 +106,9 @@ export default function AdminApp() {
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
   const [tab, setTab] = useState<'pedidos' | 'productos'>('pedidos');
-  const [filtro, setFiltro] = useState<'todos' | 'hoy' | 'nuevo' | 'preparando' | 'listo'>('hoy');
+  const [filtro, setFiltro] = useState<'todos' | 'nuevo' | 'preparando' | 'listo'>('todos');
+  const [desde, setDesde] = useState(hoyISO);
+  const [hasta, setHasta] = useState(hoyISO);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [editando, setEditando] = useState<Producto | null>(null);
@@ -273,10 +285,14 @@ export default function AdminApp() {
   }
 
   const visibles = useMemo(() => {
-    if (filtro === 'todos') return pedidos;
-    if (filtro === 'hoy') return pedidos.filter((p) => esHoy(p.created_at));
-    return pedidos.filter((p) => p.estado === filtro);
-  }, [pedidos, filtro]);
+    return pedidos.filter((p) => {
+      if (filtro !== 'todos' && p.estado !== filtro) return false;
+      const dia = diaISO(p.created_at);
+      if (desde && dia < desde) return false;
+      if (hasta && dia > hasta) return false;
+      return true;
+    });
+  }, [pedidos, filtro, desde, hasta]);
 
   const resumen = useMemo(() => {
     const deHoy = pedidos.filter((p) => esHoy(p.created_at) && p.estado !== 'cancelado');
@@ -397,8 +413,47 @@ export default function AdminApp() {
             </div>
           </div>
 
+          <div className="adm-fechas">
+            <label>
+              Desde
+              <input
+                type="date"
+                value={desde}
+                max={hasta || undefined}
+                onChange={(e) => setDesde(e.target.value)}
+              />
+            </label>
+            <label>
+              Hasta
+              <input
+                type="date"
+                value={hasta}
+                min={desde || undefined}
+                onChange={(e) => setHasta(e.target.value)}
+              />
+            </label>
+            <button
+              className="adm-btn"
+              onClick={() => {
+                setDesde(hoyISO());
+                setHasta(hoyISO());
+              }}
+            >
+              Hoy
+            </button>
+            <button
+              className="adm-btn"
+              onClick={() => {
+                setDesde('');
+                setHasta('');
+              }}
+            >
+              Ver todo
+            </button>
+          </div>
+
           <div className="adm-filtros">
-            {(['hoy', 'nuevo', 'preparando', 'listo', 'todos'] as const).map((f) => (
+            {(['todos', 'nuevo', 'preparando', 'listo'] as const).map((f) => (
               <button
                 key={f}
                 className={filtro === f ? 'adm-chip is-on' : 'adm-chip'}
