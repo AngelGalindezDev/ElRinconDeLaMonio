@@ -389,6 +389,13 @@ export default function Carrito({
                 <h3>¿Cómo pagás?</h3>
 
                 <div className="cart-metodos">
+                  <button
+                    type="button"
+                    className={metodo === 'recibir' ? 'cart-metodo is-on' : 'cart-metodo'}
+                    onClick={() => setMetodo('recibir')}
+                  >
+                    Al recibir
+                  </button>
                   {hayPagoMovil && (
                     <button
                       type="button"
@@ -398,13 +405,9 @@ export default function Carrito({
                       Pago Móvil
                     </button>
                   )}
-                  <button
-                    type="button"
-                    className={metodo === 'recibir' ? 'cart-metodo is-on' : 'cart-metodo'}
-                    onClick={() => setMetodo('recibir')}
-                  >
-                    Al recibir
-                  </button>
+                  <span className="cart-metodo is-pronto" aria-disabled="true">
+                    Próximamente más
+                  </span>
                 </div>
 
                 {metodo === 'pagomovil' && hayPagoMovil ? (
