@@ -377,6 +377,15 @@ export default function AdminApp() {
     await supabase.from('pedidos').delete().eq('id', id);
   }
 
+  async function copiarCodigo(codigo: string) {
+    try {
+      await navigator.clipboard.writeText(codigo);
+      setAviso('Código copiado');
+    } catch {
+      setError('No se pudo copiar');
+    }
+  }
+
   async function copiar(p: Pedido) {
     const texto = [
       `Pedido de ${p.cliente}`,
@@ -758,7 +767,30 @@ export default function AdminApp() {
                     <strong>{p.cliente}</strong>
                     <span className="adm-mute">
                       {fechaRelativa(p.created_at)}
-                      {p.codigo && <em className="adm-codigo">{p.codigo}</em>}
+                      {p.codigo && (
+                        <button
+                          type="button"
+                          className="adm-codigo"
+                          onClick={() => void copiarCodigo(p.codigo as string)}
+                          title="Copiar el código de seguimiento"
+                        >
+                          {p.codigo}
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="11"
+                            height="11"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <rect x="9" y="9" width="12" height="12" rx="2" />
+                            <path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1" />
+                          </svg>
+                        </button>
+                      )}
                       {p.origen && p.origen !== 'web' && (
                         <em className={`adm-origen is-${p.origen}`}>{p.origen}</em>
                       )}

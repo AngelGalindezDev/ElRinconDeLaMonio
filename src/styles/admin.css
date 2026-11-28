@@ -887,16 +887,27 @@ body {
 
 /* código de seguimiento */
 .adm-codigo {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-left: 6px;
+  font: inherit;
   font-style: normal;
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--ink-soft);
   background: var(--surface);
+  border: 0;
   border-radius: 5px;
-  padding: 1px 5px;
+  padding: 2px 6px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.adm-codigo:hover {
+  color: var(--ink);
+  background: var(--line);
 }
 
 /* interruptor de avisos: apagado / encendido */

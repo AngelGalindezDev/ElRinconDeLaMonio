@@ -465,9 +465,34 @@ export default function Carrito({
                     )}
                 </div>
 
-                <p className="cart-codigo">
-                  Código <strong>{enviado.codigo}</strong> · podés seguir el estado por 12 horas
-                </p>
+                <div className="cart-codigo">
+                  <span>
+                    Código <strong>{enviado.codigo}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="cart-codigo__copiar"
+                    onClick={() => copiar(enviado.codigo, 'codigo')}
+                    aria-label="Copiar el código de seguimiento"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="14"
+                      height="14"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.9"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="9" y="9" width="12" height="12" rx="2" />
+                      <path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1" />
+                    </svg>
+                    {copiado === 'codigo' ? '¡Copiado!' : 'Copiar'}
+                  </button>
+                  <span className="cart-codigo__nota">Vale 12 horas</span>
+                </div>
 
                 <div className="cart-ok__actions">
                   <a
