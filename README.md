@@ -58,6 +58,9 @@ La **carta completa se sincroniza en el navegador**: la home pide los productos 
 al cargar y actualiza precios, ofertas, fotos, nombres y visibilidad sin esperar un rebuild.
 Los productos nuevos aparecen y los ocultos desaparecen. El carrito usa la misma lista.
 
+El carrito se guarda en `localStorage` (`rincon_carrito`): si el cliente recarga o cierra la
+página, el pedido sigue armado. Se borra al enviar el pedido o al dejar el carrito vacío.
+
 Cada pedido web recibe un **código de 6 letras** (`/home/?c=ABC123#pedido`) para consultar el
 estado durante 12 horas, sin exponer la tabla de pedidos (función `estado_pedido`).
 

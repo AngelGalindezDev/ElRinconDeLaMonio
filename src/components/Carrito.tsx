@@ -25,6 +25,7 @@ type Enviado = {
 };
 
 const CLAVE = 'rincon_pedido';
+const CLAVE_CARRITO = 'rincon_carrito';
 
 function precioNum(p: string) {
   let s = String(p).replace(/[^0-9.,]/g, '');
@@ -42,6 +43,33 @@ function nuevoCodigo() {
 
 function bs(n: number) {
   return n.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function leerLineas(): Linea[] {
+  try {
+    const raw = localStorage.getItem(CLAVE_CARRITO);
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .filter((l) => l && typeof l.nombre === 'string' && Number(l.cantidad) > 0)
+      .map((l) => ({
+        nombre: String(l.nombre),
+        precio: String(l.precio ?? ''),
+        cantidad: Number(l.cantidad) || 0,
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function guardarLineas(lineas: Linea[]) {
+  try {
+    if (lineas.length === 0) localStorage.removeItem(CLAVE_CARRITO);
+    else localStorage.setItem(CLAVE_CARRITO, JSON.stringify(lineas));
+  } catch {
+    /* sin almacenamiento */
+  }
 }
 
 function leerDatos(): Datos {
@@ -120,6 +148,7 @@ export default function Carrito({
   const [tasa, setTasa] = useState<number | null>(null);
   const [lineas, setLineas] = useState<Linea[]>([]);
   const [abierto, setAbierto] = useState(false);
+  const [hidratado, setHidratado] = useState(false);
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
   const [nota, setNota] = useState('');
@@ -172,6 +201,35 @@ export default function Carrito({
       vivo = false;
     };
   }, []);
+
+  // si recarga la página, el pedido sigue armado
+  useEffect(() => {
+    setLineas(leerLineas());
+    setHidratado(true);
+  }, []);
+
+  // se guarda a cada cambio; al quedar vacío (o completar el pedido) se borra
+  useEffect(() => {
+    if (!hidratado) return;
+    guardarLineas(lineas);
+  }, [lineas, hidratado]);
+
+  // si cambió un precio en el menú, se actualiza lo que ya estaba en el carrito
+  useEffect(() => {
+    if (catalogo.length === 0) return;
+    setLineas((prev) => {
+      let cambio = false;
+      const nuevo = prev.map((l) => {
+        const p = catalogo.find((x) => x.nombre === l.nombre);
+        if (p && p.precio !== l.precio) {
+          cambio = true;
+          return { ...l, precio: p.precio };
+        }
+        return l;
+      });
+      return cambio ? nuevo : prev;
+    });
+  }, [catalogo]);
 
   // recuperar nombre, teléfono y nota de la visita anterior
   useEffect(() => {
