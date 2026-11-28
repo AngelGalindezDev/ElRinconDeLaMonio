@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "npm run build && wrangler dev",
+    "generate-types": "wrangler types",
+    "deploy": "npm run build && wrangler deploy"
   },
   "keywords": [
     "astro",
@@ -16,6 +18,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
+    "@astrojs/cloudflare": "^14.4.9",
     "@astrojs/react": "^7.1.9",
     "@astrojs/sitemap": "^3.7.6",
     "@supabase/supabase-js": "^2.119.2",
@@ -27,5 +30,8 @@
   "private": true,
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
   }
 }

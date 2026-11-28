@@ -12,3 +12,8 @@ dist/
 
 # temporales de Supabase CLI
 supabase/.temp/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example

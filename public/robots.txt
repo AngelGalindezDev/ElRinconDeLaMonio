@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /panel
 Disallow: /admin
-Sitemap: https://elrincondelamono.pages.dev/sitemap-index.xml
+Sitemap: https://elrincondelamono.rincon-mono.workers.dev/sitemap-index.xml

@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import negocio from '../data/negocio.json';
 import ogImage from '../assets/og.jpg';
+import { traerConfig } from '../lib/config';
+import { normalizarNumero } from '../lib/whatsapp';
 
 interface Props {
   title?: string;
@@ -20,6 +22,18 @@ const appleIcon = esPanel ? '/icons/panel-192.png' : '/icons/site-192.png';
 const favicon = esPanel ? '/favicon-mono.svg' : '/favicon-gallina.svg';
 const og = new URL(ogImage.src, Astro.site);
 
+// horarios y teléfono salen de la configuración (editables desde el panel)
+const cfg = await traerConfig();
+const DIAS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const horariosSchema = (cfg.dias || [])
+  .filter((d) => d.desde && d.hasta)
+  .map((d) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: [DIAS_EN[Number(d.dia)]],
+    opens: d.desde,
+    closes: d.hasta,
+  }));
+
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'Restaurant',
@@ -28,7 +42,7 @@ const schema = {
   servesCuisine: 'Venezolana',
   url: Astro.site?.toString(),
   image: og.toString(),
-  telephone: `+${negocio.whatsapp}`,
+  telephone: `+${normalizarNumero(cfg.whatsapp || negocio.whatsapp)}`,
   priceRange: '$',
   address: {
     '@type': 'PostalAddress',
@@ -36,14 +50,17 @@ const schema = {
     addressLocality: negocio.ciudad,
     addressCountry: 'VE',
   },
-  openingHoursSpecification: [
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Friday', 'Saturday', 'Sunday'],
-      opens: '17:30',
-      closes: '22:30',
-    },
-  ],
+  openingHoursSpecification:
+    horariosSchema.length > 0
+      ? horariosSchema
+      : [
+          {
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: ['Friday', 'Saturday', 'Sunday'],
+            opens: '17:30',
+            closes: '23:00',
+          },
+        ],
   sameAs: [negocio.instagram],
 };
 ---
