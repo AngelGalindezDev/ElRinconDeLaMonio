@@ -6,6 +6,13 @@ type Prod = { id: string; nombre: string; precio: string };
 type Linea = { nombre: string; precio: string; cantidad: number };
 
 type Datos = { nombre: string; telefono: string; nota: string };
+type PagoMovil = {
+  banco: string;
+  telefono: string;
+  cedula: string;
+  titular: string;
+};
+
 type Enviado = {
   lineas: Linea[];
   total: number;
@@ -13,6 +20,7 @@ type Enviado = {
   telefono: string;
   nota: string;
   codigo: string;
+  pago: string;
 };
 
 const CLAVE = 'rincon_pedido';
@@ -83,6 +91,10 @@ function mensajePedido(e: Enviado) {
     partes.push('', `Nota: *${e.nota.trim()}*`);
   }
 
+  if (e.pago) {
+    partes.push('', `Pago: *${e.pago}*`);
+  }
+
   if (e.telefono.trim()) {
     partes.push('', `Mi teléfono: *${e.telefono.trim()}*`);
   }
@@ -97,9 +109,11 @@ function mensajePedido(e: Enviado) {
 export default function Carrito({
   productos,
   whatsapp,
+  pagoMovil,
 }: {
   productos: Prod[];
   whatsapp: string;
+  pagoMovil?: PagoMovil;
 }) {
   const [catalogo, setCatalogo] = useState<Prod[]>(productos);
   const [tasa, setTasa] = useState<number | null>(null);
@@ -108,6 +122,12 @@ export default function Carrito({
   const [nombre, setNombre] = useState('');
   const [telefono, setTelefono] = useState('');
   const [nota, setNota] = useState('');
+  const [paso, setPaso] = useState<'datos' | 'pago'>('datos');
+  const hayPagoMovil = Boolean(pagoMovil?.banco?.trim() && pagoMovil?.telefono?.trim());
+  const [metodo, setMetodo] = useState<'pagomovil' | 'recibir'>(
+    hayPagoMovil ? 'pagomovil' : 'recibir',
+  );
+  const [referencia, setReferencia] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [ok, setOk] = useState(false);
   const [enviado, setEnviado] = useState<Enviado | null>(null);
@@ -184,12 +204,14 @@ export default function Carrito({
         guardarDatos({ nombre, telefono, nota });
         setOk(false);
         setEnviado(null);
+        setPaso('datos');
         setAbierto(true);
         return;
       }
       if (t.closest('[data-open-cart]')) {
         e.preventDefault();
         setOk(false);
+        setPaso('datos');
         setAbierto(true);
       }
     };
@@ -219,11 +241,7 @@ export default function Carrito({
     });
   }
 
-  async function confirmar() {
-    if (!supabase) {
-      setError('No se pudo conectar. Escribinos por WhatsApp.');
-      return;
-    }
+  function confirmar() {
     if (!nombre.trim() || telefono.trim().length < 7) {
       setError('Completá tu nombre y un teléfono.');
       return;
@@ -232,9 +250,23 @@ export default function Carrito({
       setError('Agregá al menos un producto.');
       return;
     }
+    setError('');
+    setPaso('pago');
+  }
+
+  async function enviar() {
+    if (!supabase) {
+      setError('No se pudo conectar. Escribinos por WhatsApp.');
+      return;
+    }
     setEnviando(true);
     setError('');
     const codigo = nuevoCodigo();
+    const pagoTexto =
+      metodo === 'pagomovil' && hayPagoMovil
+        ? `Pago Móvil${referencia.trim() ? ` · ${referencia.trim()}` : ''}`
+        : 'Al recibir';
+
     const { error } = await supabase.from('pedidos').insert({
       cliente: nombre.trim(),
       telefono: telefono.trim(),
@@ -247,6 +279,7 @@ export default function Carrito({
       nota: nota.trim() || null,
       estado: 'nuevo',
       origen: 'web',
+      pago: pagoTexto,
       codigo,
     });
     setEnviando(false);
@@ -262,9 +295,12 @@ export default function Carrito({
       telefono: telefono.trim(),
       nota,
       codigo,
+      pago: pagoTexto,
     });
     setOk(true);
     setLineas([]);
+    setPaso('datos');
+    setReferencia('');
 
     // la nota era para este pedido: se borra. Nombre y teléfono quedan.
     setNota('');
@@ -291,7 +327,7 @@ export default function Carrito({
         <div className="cart-modal" role="dialog" aria-modal="true" aria-label="Tu pedido">
           <div className="cart-panel">
             <div className="cart-head">
-              <h2>Tu pedido</h2>
+              <h2>{paso === 'pago' && !ok ? 'Pago' : 'Tu pedido'}</h2>
               <button className="cart-x" onClick={() => setAbierto(false)} aria-label="Cerrar">
                 ×
               </button>
@@ -341,6 +377,92 @@ export default function Carrito({
                   </a>
                   <button className="btn btn--ghost" onClick={() => setAbierto(false)}>
                     Cerrar
+                  </button>
+                </div>
+              </div>
+            ) : paso === 'pago' ? (
+              <div className="cart-pago">
+                <button className="cart-volver" onClick={() => setPaso('datos')}>
+                  ← Volver
+                </button>
+
+                <h3>¿Cómo pagás?</h3>
+
+                <div className="cart-metodos">
+                  {hayPagoMovil && (
+                    <button
+                      type="button"
+                      className={metodo === 'pagomovil' ? 'cart-metodo is-on' : 'cart-metodo'}
+                      onClick={() => setMetodo('pagomovil')}
+                    >
+                      Pago Móvil
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className={metodo === 'recibir' ? 'cart-metodo is-on' : 'cart-metodo'}
+                    onClick={() => setMetodo('recibir')}
+                  >
+                    Al recibir
+                  </button>
+                </div>
+
+                {metodo === 'pagomovil' && hayPagoMovil ? (
+                  <>
+                    <p className="cart-pago__monto">
+                      Transferí{' '}
+                      <strong>{tasa ? `Bs ${bs(total * tasa)}` : `$${total}`}</strong>
+                      {tasa && <span> (${total})</span>}
+                    </p>
+
+                    <dl className="cart-datos">
+                      <div>
+                        <dt>Banco</dt>
+                        <dd>{pagoMovil.banco}</dd>
+                      </div>
+                      <div>
+                        <dt>Teléfono</dt>
+                        <dd>{pagoMovil.telefono}</dd>
+                      </div>
+                      <div>
+                        <dt>Cédula</dt>
+                        <dd>{pagoMovil.cedula}</dd>
+                      </div>
+                      <div>
+                        <dt>Titular</dt>
+                        <dd>{pagoMovil.titular}</dd>
+                      </div>
+                    </dl>
+
+                    <label className="cart-ref">
+                      Número de referencia (opcional)
+                      <input
+                        value={referencia}
+                        onChange={(e) => setReferencia(e.target.value)}
+                        inputMode="numeric"
+                        placeholder="12345678"
+                      />
+                    </label>
+
+                    <p className="cart-hint">
+                      Mandanos el comprobante por WhatsApp después de enviar el pedido.
+                    </p>
+                  </>
+                ) : (
+                  <p className="cart-pago__nota">Pagás en efectivo cuando recibís el pedido.</p>
+                )}
+
+                {error && <p className="cart-error">{error}</p>}
+
+                <div className="cart-foot">
+                  <span className="cart-total">
+                    Total <strong>${total}</strong>
+                    <small className={tasa && total > 0 ? 'cart-bs' : 'cart-bs is-vacio'}>
+                      {tasa && total > 0 ? `≈ Bs ${bs(total * tasa)}` : '≈ Bs 0,00'}
+                    </small>
+                  </span>
+                  <button className="btn btn--primary" onClick={enviar} disabled={enviando}>
+                    {enviando ? 'Enviando…' : 'Enviar pedido'}
                   </button>
                 </div>
               </div>
@@ -425,14 +547,12 @@ export default function Carrito({
                   <button
                     className="btn btn--primary"
                     onClick={confirmar}
-                    disabled={enviando || cantidad === 0}
+                    disabled={cantidad === 0}
                   >
-                    {enviando ? 'Enviando…' : 'Confirmar pedido'}
+                    Continuar
                   </button>
                 </div>
-                <p className="cart-hint">
-                  Pagás al recibir. Delivery gratis en todo Mijagüito.
-                </p>
+                <p className="cart-hint">Delivery gratis en todo Mijagüito.</p>
               </>
             )}
           </div>

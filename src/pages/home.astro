@@ -188,6 +188,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
   <Carrito
     client:only="react"
     whatsapp={negocio.whatsapp}
+    pagoMovil={negocio.pagoMovil}
     productos={productos.map((p) => ({ id: p.id, nombre: p.nombre, precio: p.precio }))}
   />
 

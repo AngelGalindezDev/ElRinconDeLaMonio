@@ -5,10 +5,22 @@
   "ciudad": "Mijagüito",
   "direccion": "Vía Principal, Mijagüito",
   "whatsapp": "5491100000000",
+  "pagoMovil": {
+    "banco": "",
+    "telefono": "",
+    "cedula": "",
+    "titular": ""
+  },
   "instagram": "https://instagram.com/elrincondelamono",
   "horarios": [
-    { "dias": "Viernes a domingo", "horas": "5:30 a 10:30 p. m." },
-    { "dias": "Lunes a jueves", "horas": "Cerrado" }
+    {
+      "dias": "Viernes a domingo",
+      "horas": "5:30 a 10:30 p. m."
+    },
+    {
+      "dias": "Lunes a jueves",
+      "horas": "Cerrado"
+    }
   ],
   "mapaLink": "https://www.google.com/maps/search/?api=1&query=Mijag%C3%BCito"
 }

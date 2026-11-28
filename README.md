@@ -61,6 +61,10 @@ Los productos nuevos aparecen y los ocultos desaparecen. El carrito usa la misma
 Cada pedido web recibe un **código de 6 letras** (`/home/?c=ABC123#pedido`) para consultar el
 estado durante 12 horas, sin exponer la tabla de pedidos (función `estado_pedido`).
 
+El **Pago Móvil** se configura en `src/data/negocio.json` → `pagoMovil` (banco, teléfono,
+cédula y titular). Mientras esos campos estén vacíos, el paso de pago muestra solo
+"Al recibir". Al completarlos aparece la opción Pago Móvil con el monto en bolívares.
+
 El panel avisa los **pedidos nuevos** cada 25 segundos: suena, cambia el título de la pestaña
 y, si se activan los avisos del navegador, muestra una notificación del sistema.
 

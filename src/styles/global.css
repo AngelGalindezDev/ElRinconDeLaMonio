@@ -1321,3 +1321,121 @@ section[id] {
   opacity: 0.32;
   cursor: default;
 }
+
+/* ---------- paso de pago ---------- */
+
+.cart-pago h3 {
+  font-size: 1.15rem;
+  margin-bottom: 12px;
+}
+
+.cart-volver {
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  padding: 0;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.cart-volver:hover {
+  color: var(--accent);
+}
+
+.cart-metodos {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cart-metodo {
+  flex: 1;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 9px 10px;
+  cursor: pointer;
+}
+
+.cart-metodo.is-on {
+  color: var(--ink);
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--gold) 14%, #fff);
+}
+
+.cart-pago__monto {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+
+.cart-pago__monto strong {
+  display: block;
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+
+.cart-datos {
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.cart-datos div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-datos div:last-child {
+  border-bottom: 0;
+}
+
+.cart-datos dt {
+  color: var(--ink-soft);
+}
+
+.cart-datos dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.cart-ref {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.cart-ref input {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  width: 100%;
+}
+
+.cart-pago__nota {
+  padding: 12px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
