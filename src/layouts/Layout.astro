@@ -17,6 +17,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const esPanel = Astro.url.pathname.startsWith('/panel');
 const manifest = esPanel ? '/panel.webmanifest' : '/manifest.webmanifest';
 const appleIcon = esPanel ? '/icons/panel-192.png' : '/icons/site-192.png';
+const favicon = esPanel ? '/favicon.svg' : '/favicon-gallina.svg';
 const og = new URL(ogImage.src, Astro.site);
 
 const schema = {
@@ -55,7 +56,7 @@ const schema = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
     <link rel="manifest" href={manifest} />
     <link rel="apple-touch-icon" href={appleIcon} />
     <meta name="apple-mobile-web-app-capable" content="yes" />
