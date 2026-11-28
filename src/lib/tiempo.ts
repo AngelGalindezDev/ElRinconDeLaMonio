@@ -39,6 +39,11 @@ export function fechaCaracas(fecha: Date = new Date()) {
   }).format(fecha);
 }
 
+/** Medianoche de Venezuela (UTC-4, sin horario de verano) como instante exacto. */
+export function medianocheCaracas(fecha: Date = new Date()) {
+  return new Date(`${fechaCaracas(fecha)}T04:00:00.000Z`);
+}
+
 /** Suma días a una fecha YYYY-MM-DD (sin líos de zona horaria). */
 export function sumarDias(iso: string, dias: number) {
   const [y, m, d] = iso.split('-').map(Number);

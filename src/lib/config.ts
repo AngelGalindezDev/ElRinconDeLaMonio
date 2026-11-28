@@ -1,4 +1,4 @@
-import { diaSemanaISO, fechaCaracas, partesCaracas, sumarDias } from './tiempo';
+import { diaSemanaISO, fechaCaracas, medianocheCaracas, partesCaracas, sumarDias } from './tiempo';
 
 export type DiaHorario = { dia: number; desde: string; hasta: string };
 
@@ -136,10 +136,11 @@ export function proximoCambio(cfg: Config, ahora = new Date()) {
     return { abierto: false, objetivo: null as Date | null, etiqueta: 'Pedidos pausados' };
   }
 
-  // todo se calcula en hora de Venezuela, sin importar dónde esté el visitante
+  // la meta es un instante fijo (medianoche de Caracas + minutos), así el reloj avanza
   const { dia, minutos: min } = partesCaracas(ahora);
+  const base = medianocheCaracas(ahora).getTime();
   const objetivo = (minutosObjetivo: number, salto: number) =>
-    new Date(ahora.getTime() + (salto * 1440 + minutosObjetivo - min) * 60000);
+    new Date(base + (salto * 1440 + minutosObjetivo) * 60000);
 
   const horario = cfg.dias.find((d) => Number(d.dia) === dia);
 
