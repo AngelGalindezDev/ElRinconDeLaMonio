@@ -952,114 +952,6 @@ body {
   background: var(--line);
 }
 
-/* interruptor de avisos: apagado / encendido */
-.adm-avisos {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex: none;
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-soft);
-  background: transparent;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  padding: 6px 11px;
-  cursor: pointer;
-}
-
-.adm-avisos:hover {
-  color: var(--ink);
-  border-color: var(--ink-soft);
-}
-
-.adm-avisos.is-on {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-
-.adm-avisos.is-on svg {
-  color: var(--gold);
-}
-
-@media (max-width: 560px) {
-  .adm-avisos span {
-    display: none;
-  }
-  .adm-avisos {
-    padding: 7px;
-  }
-}
-
-/* en pantallas chicas: marca y salir arriba, pestañas en su propia fila */
-@media (max-width: 640px) {
-  .adm-head strong {
-    margin-right: auto;
-  }
-
-  .adm-head nav {
-    order: 3;
-    width: 100%;
-    margin-left: 0;
-  }
-}
-
-/* filtro por estado */
-.adm-estados-filtro {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  margin-bottom: 12px;
-  scrollbar-width: none;
-}
-
-.adm-estados-filtro::-webkit-scrollbar {
-  display: none;
-}
-
-.adm-estados-filtro .adm-chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.adm-chip__n {
-  font-size: 0.66rem;
-  font-weight: 700;
-  color: var(--ink-soft);
-  background: var(--surface);
-  border-radius: 999px;
-  padding: 1px 6px;
-}
-
-.adm-chip.is-on .adm-chip__n {
-  color: var(--paper);
-  background: rgba(236, 234, 230, 0.22);
-}
-
-/* mini recuadro del comprobante */
-.adm-comprobante {
-  display: block;
-  width: 46px;
-  height: 46px;
-  flex: none;
-  border: 1px solid var(--line-strong);
-  border-radius: 9px;
-  overflow: hidden;
-  background: var(--surface-2);
-}
-
-.adm-comprobante img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
 /* producto agotado en el panel */
 .adm-mini.is-agotado {
   background: var(--accent);
@@ -1289,4 +1181,30 @@ body {
 
 .adm-sobre__foto label.adm-btn {
   cursor: pointer;
+}
+
+
+/* avisos obligatorios */
+.adm-permiso {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  background: color-mix(in srgb, var(--gold) 24%, #fff);
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line));
+  color: var(--ink);
+}
+
+.adm-permiso.is-denegado {
+  background: color-mix(in srgb, var(--accent) 9%, #fff);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+
+.adm-permiso span {
+  flex: 1;
+  min-width: 200px;
 }

@@ -245,9 +245,11 @@ export default function AdminApp() {
   const [nuevo, setNuevo] = useState<PedidoNuevo | null>(null);
   const [subiendo, setSubiendo] = useState(false);
   const [aviso, setAviso] = useState('');
-  const [avisos, setAvisos] = useState(false);
-  const avisosRef = useRef(false);
+  const [permiso, setPermiso] = useState<string>(
+    typeof Notification !== 'undefined' ? Notification.permission : 'denied',
+  );
   const desdeRef = useRef('');
+  const vistosRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (!supabase) {
@@ -270,7 +272,10 @@ export default function AdminApp() {
       supabase.from('gastos').select('*').order('fecha', { ascending: false }).limit(300),
       supabase.from('configuracion').select('*').eq('id', 1),
     ]);
-    if (p.data) setPedidos(p.data as Pedido[]);
+    if (p.data) {
+      setPedidos(p.data as Pedido[]);
+      for (const fila of p.data as Pedido[]) vistosRef.current.add(fila.id);
+    }
     if (pr.data) setProductos(pr.data as Producto[]);
     if (gs.data) setGastos(gs.data as Gasto[]);
     const c = cf.data?.[0] as
@@ -290,31 +295,28 @@ export default function AdminApp() {
     if (session) void cargar();
   }, [session, cargar]);
 
-  // estado del interruptor de avisos
-  useEffect(() => {
-    let guardado = 'no';
-    try {
-      guardado = localStorage.getItem('rincon_avisos') || 'no';
-    } catch {
-      /* sin almacenamiento */
-    }
-    const permitido =
-      typeof Notification !== 'undefined' && Notification.permission === 'granted';
-    const encendido = guardado === 'si' && permitido;
-    setAvisos(encendido);
-    avisosRef.current = encendido;
-  }, []);
-
-  useEffect(() => {
-    avisosRef.current = avisos;
-  }, [avisos]);
-
-  // pedidos nuevos: revisa cada 25 s, suena y avisa
+  // pedidos nuevos: en tiempo real y, por las dudas, revisión cada 30 s
   useEffect(() => {
     if (!session || !supabase) return;
     let vivo = true;
-    // arranca un minuto atrás para no avisar de pedidos viejos
     desdeRef.current = new Date(Date.now() - 60000).toISOString();
+
+    const canal = supabase
+      .channel('pedidos-nuevos')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'pedidos' },
+        (payload) => {
+          const p = payload.new as Pedido;
+          if (!p?.id || vistosRef.current.has(p.id)) return;
+          vistosRef.current.add(p.id);
+          sonar();
+          avisarNavegador(1, String(p.cliente), Number(p.total) || 0);
+          setAviso('¡Pedido nuevo!');
+          void cargar();
+        },
+      )
+      .subscribe();
 
     const revisar = async () => {
       const { data } = await supabase!
@@ -325,18 +327,21 @@ export default function AdminApp() {
       if (!vivo || !data || data.length === 0) return;
 
       desdeRef.current = (data[data.length - 1] as { created_at: string }).created_at;
-      if (avisosRef.current) {
-        sonar();
-        avisarNavegador(data.length, String(data[0].cliente), Number(data[0].total) || 0);
-      }
-      setAviso(data.length === 1 ? '¡Pedido nuevo!' : `¡${data.length} pedidos nuevos!`);
+      const nuevos = data.filter((p) => !vistosRef.current.has(String(p.id)));
+      if (nuevos.length === 0) return;
+
+      for (const p of nuevos) vistosRef.current.add(String(p.id));
+      sonar();
+      avisarNavegador(nuevos.length, String(nuevos[0].cliente), Number(nuevos[0].total) || 0);
+      setAviso(nuevos.length === 1 ? '¡Pedido nuevo!' : `¡${nuevos.length} pedidos nuevos!`);
       await cargar();
     };
 
-    const timer = setInterval(() => void revisar(), 25000);
+    const timer = setInterval(() => void revisar(), 30000);
     return () => {
       vivo = false;
       clearInterval(timer);
+      void supabase!.removeChannel(canal);
     };
   }, [session, cargar]);
 
@@ -370,59 +375,12 @@ export default function AdminApp() {
     });
     if (error) setError('Usuario o contraseña incorrectos.');
     setCargando(false);
-  }
 
-  async function alternarAvisos() {
-    if (avisos) {
-      setAvisos(false);
-      avisosRef.current = false;
-      try {
-        localStorage.setItem('rincon_avisos', 'no');
-      } catch {
-        /* sin almacenamiento */
-      }
-      setAviso('Avisos apagados');
-      return;
+    // los avisos no son opcionales: se piden al entrar
+    if (!error && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+      const r = await Notification.requestPermission();
+      setPermiso(r);
     }
-
-    if (typeof Notification === 'undefined') {
-      setError('Este navegador no permite avisos.');
-      return;
-    }
-
-    const permiso =
-      Notification.permission === 'granted'
-        ? 'granted'
-        : await Notification.requestPermission();
-
-    if (permiso !== 'granted') {
-      setError('El navegador bloqueó los avisos. Habilitalos en los permisos del sitio.');
-      return;
-    }
-
-    setAvisos(true);
-    avisosRef.current = true;
-    try {
-      localStorage.setItem('rincon_avisos', 'si');
-    } catch {
-      /* sin almacenamiento */
-    }
-    setAviso('Avisos encendidos');
-    sonar();
-  }
-
-  function avisarCliente(p: Pedido, estado: string) {
-    if (!p.telefono) {
-      setError('Ese pedido no tiene teléfono para avisar.');
-      return;
-    }
-    const texto = mensajeEstado(p, estado);
-    if (!texto) return;
-    window.open(
-      `https://wa.me/${telefonoWa(p.telefono)}?text=${encodeURIComponent(texto)}`,
-      '_blank',
-      'noopener',
-    );
   }
 
   async function cambiarEstado(id: string, estado: string) {
@@ -936,29 +894,6 @@ export default function AdminApp() {
             Horario
           </button>
         </nav>
-        <button
-          type="button"
-          className={avisos ? 'adm-avisos is-on' : 'adm-avisos'}
-          onClick={() => void alternarAvisos()}
-          aria-pressed={avisos}
-          title={avisos ? 'Avisos encendidos' : 'Avisos apagados'}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            width="17"
-            height="17"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.9"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
-            <path d="M10.3 19a2 2 0 0 0 3.4 0" />
-          </svg>
-          <span>Avisos</span>
-        </button>
         <button className="adm-tab" onClick={() => supabase?.auth.signOut()}>
           Salir
         </button>
@@ -966,6 +901,28 @@ export default function AdminApp() {
 
       {aviso && <p className="adm-aviso">{aviso}</p>}
       {error && <p className="adm-error">{error}</p>}
+
+      {permiso !== 'granted' && (
+        <div className={permiso === 'denied' ? 'adm-permiso is-denegado' : 'adm-permiso'}>
+          {permiso === 'denied' ? (
+            <span>
+              Los avisos están <strong>bloqueados</strong> en este navegador. Tocá el candado de
+              la barra de direcciones y permití las notificaciones: si no, no vas a escuchar los
+              pedidos.
+            </span>
+          ) : (
+            <>
+              <span>Activá los avisos para escuchar cada pedido nuevo.</span>
+              <button
+                className="adm-btn adm-btn--primary"
+                onClick={() => void Notification.requestPermission().then(setPermiso)}
+              >
+                Activar avisos
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       {tab === 'pedidos' && (
         <section className="adm-sec">

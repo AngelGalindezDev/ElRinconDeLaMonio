@@ -75,8 +75,10 @@ cédula y titular). Mientras esos campos estén vacíos, el paso de pago muestra
 Al pasar un pedido a **listo** o **entregado**, el panel abre el WhatsApp del cliente con el
 aviso ya escrito (el trabajador solo confirma el envío). También hay un botón **Avisar** por pedido.
 
-El panel avisa los **pedidos nuevos** cada 25 segundos: suena, cambia el título de la pestaña
-y, si se activan los avisos del navegador, muestra una notificación del sistema.
+El panel escucha los **pedidos nuevos** en tiempo real (Supabase Realtime, tabla `pedidos` en
+la publicación `supabase_realtime`) y además revisa cada 30 segundos por las dudas: suena, cambia el título de la pestaña
+y muestra una notificación del sistema. El permiso se pide al iniciar sesión: no hay interruptor
+para apagarlo y, si el navegador lo bloquea, el panel muestra un aviso.
 
 ## Panel de administración (`/panel`)
 
