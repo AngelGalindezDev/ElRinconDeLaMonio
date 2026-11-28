@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { supabase, type ItemPedido, type Pedido, type Producto } from '../../lib/supabase';
+import { supabase, setRecordar, type ItemPedido, type Pedido, type Producto } from '../../lib/supabase';
 
 const ESTADOS = ['nuevo', 'preparando', 'listo', 'entregado', 'cancelado'];
 const PAGOS = ['Efectivo', 'Pago móvil', 'Transferencia', 'Zelle', 'Por cobrar'];
@@ -92,6 +92,7 @@ export default function AdminApp() {
   const [usuario, setUsuario] = useState('');
   const [pass, setPass] = useState('');
   const [verPass, setVerPass] = useState(false);
+  const [recordar, setRecordarState] = useState(true);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
   const [tab, setTab] = useState<'pedidos' | 'productos'>('pedidos');
@@ -144,6 +145,7 @@ export default function AdminApp() {
     const email = usuario.includes('@')
       ? usuario.trim().toLowerCase()
       : `${usuario.trim().toLowerCase()}@rincon.local`;
+    setRecordar(recordar);
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password: /^\d{4}$/.test(pass) ? `rincon${pass}` : pass,
@@ -336,6 +338,14 @@ export default function AdminApp() {
                 {verPass ? 'Ocultar' : 'Mostrar'}
               </button>
             </div>
+          </label>
+          <label className="adm-check adm-check--login">
+            <input
+              type="checkbox"
+              checked={recordar}
+              onChange={(e) => setRecordarState(e.target.checked)}
+            />
+            Recordarme en este dispositivo
           </label>
           {error && <p className="adm-error">{error}</p>}
           <button className="adm-btn adm-btn--primary" disabled={cargando}>
