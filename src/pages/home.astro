@@ -19,6 +19,9 @@ import sobreImg from '../assets/sobre.jpg';
 
 const productos = await getProductos();
 const destacados = productos.filter((p) => p.destacado).slice(0, 4);
+const masPedido = productos.find((p) => p.mas_pedido);
+const sobreTexto =
+  'Empezó con una olla grande y la receta de la familia: pollo, arepas y ensalada para los domingos. Después vinieron los pedidos del barrio, las salchipapas y el cochino.\n\nTodo se cocina el mismo día, en tandas chicas. Pides por WhatsApp, pasas a buscar por la Vía Principal o coordinamos el delivery.';
 ---
 
 <Layout>
@@ -36,6 +39,8 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
 
           <h1 class="hero__title">El Rincón de la <em>Moño</em></h1>
 
+          <p class="hero__estado" data-estado hidden></p>
+
           <p class="hero__text">
             {negocio.descripcion}
           </p>
@@ -52,15 +57,35 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
           </div>
         </div>
 
-        <div class="hero__media">
-          <Image
-            src={heroImg}
-            alt="Torta artesanal de El Rincón de la Moño"
-            widths={[480, 720, 960]}
-            sizes="(min-width: 880px) 45vw, 90vw"
-            loading="eager"
-            fetchpriority="high"
-          />
+        <div
+          class="hero__media"
+          data-hero
+          data-fallback={heroImg.src}
+          data-foto={masPedido?.imagen_url || ''}
+          data-nombre={masPedido?.nombre || ''}
+        >
+          {
+            masPedido?.imagen_url ? (
+              <img
+                src={masPedido.imagen_url}
+                alt={masPedido.nombre}
+                width="960"
+                height="1200"
+                loading="eager"
+                fetchpriority="high"
+              />
+            ) : (
+              <Image
+                src={heroImg}
+                alt="El Rincón de la Moño"
+                widths={[480, 720, 960]}
+                sizes="(min-width: 880px) 45vw, 90vw"
+                loading="eager"
+                fetchpriority="high"
+              />
+            )
+          }
+          <span class="hero__badge" data-badge hidden={!masPedido}>El más pedido</span>
         </div>
       </div>
     </section>
@@ -104,7 +129,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
     <!-- Sobre -->
     <section class="section section--surface" id="sobre">
       <div class="wrap split">
-        <div class="split__media reveal">
+        <div class="split__media reveal" data-sobre-foto data-fallback={sobreImg.src}>
           <Image
             src={sobreImg}
             alt="La Moño en su cocina"
@@ -120,14 +145,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
             Una cocina chica,<br />recetas de toda la vida
           </h2>
           <div class="prose">
-            <p>
-              Empezó con una olla grande y la receta de la familia: pollo, arepas y ensalada para
-              los domingos. Después vinieron los pedidos del barrio, las salchipapas y el cochino.
-            </p>
-            <p>
-              Todo se cocina el mismo día, en tandas chicas. Pides por WhatsApp, pasas a buscar por
-              la Vía Principal o coordinamos el delivery.
-            </p>
+            <p data-sobre-texto>{sobreTexto}</p>
           </div>
           <p class="firma">— La Moño</p>
         </div>
@@ -203,6 +221,8 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
 <script>
   import { iniciarMenu } from '../scripts/menu-vivo';
   import { iniciarHorario } from '../scripts/horario-vivo';
+  import { iniciarInicio } from '../scripts/inicio-vivo';
   iniciarMenu();
   void iniciarHorario();
+  void iniciarInicio();
 </script>

@@ -184,3 +184,12 @@ Los redirects `/home → /` y `/admin → /panel` están en `public/_redirects`.
   Fuera de horario el carrito no deja confirmar y la home muestra los horarios reales.
 - **Exportar:** en Cuentas, botones Pedidos/Gastos que descargan un CSV (con BOM y `;`)
   del período elegido; se abre en Excel.
+
+
+## Inicio editable
+
+- **Más pedido:** columna `productos.mas_pedido` (índice único: solo uno). La estrella en el
+  panel lo marca; su foto reemplaza la ilustración del hero con la etiqueta "El más pedido".
+- **Sobre la Moño:** `configuracion.sobre_texto` y `sobre_foto_url`, editables desde Menú.
+- **Estado del horario:** debajo del título, "Abrimos en…" / "Cerramos en…", calculado con la
+  configuración y actualizado cada 30 segundos.

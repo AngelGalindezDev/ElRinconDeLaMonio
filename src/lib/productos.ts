@@ -25,7 +25,7 @@ export async function getProductos(): Promise<ProductoWeb[]> {
 
   try {
     const res = await fetch(
-      `${url}/rest/v1/productos?select=id,nombre,categoria,precio,precio_antes,descripcion,imagen_url,destacado,agotado,sugerido&activo=eq.true&sugerido=eq.false&order=orden.asc`,
+      `${url}/rest/v1/productos?select=id,nombre,categoria,precio,precio_antes,descripcion,imagen_url,destacado,agotado,sugerido,mas_pedido&activo=eq.true&sugerido=eq.false&order=orden.asc`,
       { headers: { apikey: key, Authorization: `Bearer ${key}` } },
     );
     if (!res.ok) return fallback;

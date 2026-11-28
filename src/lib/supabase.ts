@@ -62,6 +62,7 @@ export type Producto = {
   destacado: boolean;
   agotado?: boolean;
   sugerido?: boolean;
+  mas_pedido?: boolean;
   orden: number;
   activo: boolean;
 };

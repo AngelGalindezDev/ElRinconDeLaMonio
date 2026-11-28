@@ -383,9 +383,11 @@ body {
 
 .adm-prod-info strong {
   font-size: 0.92rem;
-  white-space: nowrap;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* ---------- modal ---------- */
@@ -1213,4 +1215,78 @@ body {
   margin-top: 6px;
   font-size: 0.75rem;
   max-width: 46ch;
+}
+
+/* estrella: el más pedido */
+.adm-top {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--line-strong);
+  cursor: pointer;
+}
+
+.adm-top:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+
+.adm-top.is-on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+}
+
+/* sobre la moño */
+.adm-sobre {
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.adm-sobre__texto {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+
+.adm-sobre__texto textarea {
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  width: 100%;
+  resize: vertical;
+}
+
+.adm-sobre__foto {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.adm-sobre__foto img,
+.adm-sobre__foto .adm-prod-ph {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--surface);
+}
+
+.adm-sobre__foto label.adm-btn {
+  cursor: pointer;
 }

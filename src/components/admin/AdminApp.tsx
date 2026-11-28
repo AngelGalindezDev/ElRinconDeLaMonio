@@ -234,6 +234,8 @@ export default function AdminApp() {
   const [cfgForzar, setCfgForzar] = useState(false);
   const [cfgDias, setCfgDias] = useState<DiaHorario[]>([]);
   const [cfgMargen, setCfgMargen] = useState(120);
+  const [cfgSobreTexto, setCfgSobreTexto] = useState('');
+  const [cfgSobreFoto, setCfgSobreFoto] = useState('');
   const [gDesc, setGDesc] = useState('');
   const [gMonto, setGMonto] = useState('');
   const [gFecha, setGFecha] = useState(hoyISO);
@@ -279,6 +281,8 @@ export default function AdminApp() {
       setCfgForzar(c.forzar_abierto === true);
       setCfgDias(Array.isArray(c.dias) ? c.dias : []);
       setCfgMargen(Number(c.margen_minutos) || 0);
+      setCfgSobreTexto(typeof c.sobre_texto === 'string' ? c.sobre_texto : '');
+      setCfgSobreFoto(typeof c.sobre_foto_url === 'string' ? c.sobre_foto_url : '');
     }
   }, []);
 
@@ -621,6 +625,48 @@ export default function AdminApp() {
     ];
     descargarCsv(`gastos-${fechaArchivo()}.csv`, filas);
     setAviso(`Exportados ${cuentas.gastosPeriodo.length} gastos`);
+  }
+
+  async function marcarMasPedido(p: Producto) {
+    if (!supabase) return;
+    const nuevo = !p.mas_pedido;
+    setProductos((prev) =>
+      prev.map((x) => ({ ...x, mas_pedido: x.id === p.id ? nuevo : false })),
+    );
+    await supabase.from('productos').update({ mas_pedido: false }).neq('id', p.id);
+    if (nuevo) await supabase.from('productos').update({ mas_pedido: true }).eq('id', p.id);
+    setAviso(nuevo ? 'Marcado como el más pedido' : 'Sin más pedido');
+  }
+
+  async function subirSobre(file: File) {
+    if (!supabase) return;
+    setSubiendo(true);
+    const blob = await optimizarImagen(file);
+    const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = `sobre-${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage
+      .from('productos')
+      .upload(path, blob, { contentType: blob.type || 'image/webp', upsert: true });
+    setSubiendo(false);
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    const { data } = supabase.storage.from('productos').getPublicUrl(path);
+    setCfgSobreFoto(`${data.publicUrl}?v=${Date.now()}`);
+    setAviso('Foto cargada: tocá Guardar');
+  }
+
+  async function guardarSobre() {
+    if (!supabase) return;
+    setSubiendo(true);
+    const { error } = await supabase
+      .from('configuracion')
+      .update({ sobre_texto: cfgSobreTexto.trim() || null, sobre_foto_url: cfgSobreFoto || null })
+      .eq('id', 1);
+    setSubiendo(false);
+    if (error) setError(error.message);
+    else setAviso('Sobre la Moño guardado');
   }
 
   async function cambiarVisibilidad(p: Producto, valor: 'invisible' | 'visible' | 'compra') {
@@ -1111,6 +1157,27 @@ export default function AdminApp() {
                             {p.precio_antes ? ` · antes ${p.precio_antes}` : ''}
                           </span>
                         </div>
+                        <button
+                          type="button"
+                          className={p.mas_pedido ? 'adm-top is-on' : 'adm-top'}
+                          onClick={() => void marcarMasPedido(p)}
+                          title={
+                            p.mas_pedido
+                              ? 'Es el más pedido (tocá para quitar)'
+                              : 'Marcar como el más pedido'
+                          }
+                          aria-label="Marcar como el más pedido"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            width="17"
+                            height="17"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path d="m12 3 2.6 5.6 6.1.8-4.5 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.3 9.4l6.1-.8Z" />
+                          </svg>
+                        </button>
                         <button className="adm-btn" onClick={() => setEditando({ ...p })}>
                           Editar
                         </button>
@@ -1159,6 +1226,44 @@ export default function AdminApp() {
               </ul>
             </div>
           ))}
+
+          <div className="adm-sobre">
+            <div className="adm-sec-head">
+              <h2>Sobre la Moño</h2>
+              <button className="adm-btn adm-btn--primary" onClick={() => void guardarSobre()}>
+                Guardar
+              </button>
+            </div>
+            <p className="adm-mute" style={{ marginBottom: 10 }}>
+              Es la foto y el texto de la sección "Sobre la Moño" de la web.
+            </p>
+
+            <label className="adm-sobre__texto">
+              Texto
+              <textarea
+                rows={4}
+                value={cfgSobreTexto}
+                onChange={(e) => setCfgSobreTexto(e.target.value)}
+                placeholder="Contá la historia del negocio…"
+              />
+            </label>
+
+            <div className="adm-sobre__foto">
+              {cfgSobreFoto ? <img src={cfgSobreFoto} alt="" /> : <div className="adm-prod-ph" />}
+              <label className="adm-btn">
+                {subiendo ? 'Subiendo…' : cfgSobreFoto ? 'Cambiar foto' : 'Subir foto'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void subirSobre(f);
+                  }}
+                />
+              </label>
+            </div>
+          </div>
         </section>
       )}
 

@@ -5,6 +5,8 @@ export type Config = {
   forzar_abierto?: boolean;
   dias: DiaHorario[];
   margen_minutos: number;
+  sobre_texto?: string | null;
+  sobre_foto_url?: string | null;
 };
 
 export const DIAS = [
@@ -35,7 +37,7 @@ export async function traerConfig(): Promise<Config> {
 
   try {
     const res = await fetch(
-      `${url}/rest/v1/configuracion?select=abierto,forzar_abierto,dias,margen_minutos&id=eq.1`,
+      `${url}/rest/v1/configuracion?select=abierto,forzar_abierto,dias,margen_minutos,sobre_texto,sobre_foto_url&id=eq.1`,
       {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         cache: 'no-store',
@@ -50,6 +52,8 @@ export async function traerConfig(): Promise<Config> {
       forzar_abierto: c.forzar_abierto === true,
       dias: Array.isArray(c.dias) ? (c.dias as DiaHorario[]) : CONFIG_DEF.dias,
       margen_minutos: Number(c.margen_minutos) || 0,
+      sobre_texto: typeof c.sobre_texto === 'string' ? c.sobre_texto : null,
+      sobre_foto_url: typeof c.sobre_foto_url === 'string' ? c.sobre_foto_url : null,
     };
   } catch {
     return CONFIG_DEF;
@@ -122,4 +126,46 @@ export function estadoHorario(cfg: Config, ahora = new Date()) {
   }
 
   return { abierto: true, mensaje: '' };
+}
+
+function fmtMinutos(min: number) {
+  if (min <= 0) return 'menos de 1 min';
+  const dias = Math.floor(min / 1440);
+  if (dias >= 1) return `${dias} ${dias === 1 ? 'día' : 'días'}`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  if (h > 0) return `${h} h${m ? ` ${m} min` : ''}`;
+  return `${m} min`;
+}
+
+/** Cuenta regresiva para el hero: "Cerramos en 1 h 20 min" / "Abrimos en 45 min". */
+export function cuentaRegresiva(cfg: Config, ahora = new Date()) {
+  if (cfg.forzar_abierto) return { abierto: true, texto: 'Abierto ahora' };
+  if (!cfg.abierto) return { abierto: false, texto: 'Pedidos pausados por ahora' };
+
+  const dia = ahora.getDay();
+  const horario = cfg.dias.find((d) => Number(d.dia) === dia);
+  const min = ahora.getHours() * 60 + ahora.getMinutes();
+
+  if (!horario) {
+    const cuando = proxima(cfg, ahora, false);
+    return { abierto: false, texto: cuando ? `Hoy cerrado · abrimos ${cuando}` : 'Hoy cerrado' };
+  }
+
+  const abre = minutosDe(horario.desde);
+  const cierra = minutosDe(horario.hasta);
+  const limite = cierra - Math.max(0, cfg.margen_minutos);
+
+  if (min < abre) {
+    return { abierto: false, texto: `Abrimos en ${fmtMinutos(abre - min)}` };
+  }
+  if (min < limite) {
+    return { abierto: true, texto: `Cerramos en ${fmtMinutos(limite - min)}` };
+  }
+
+  const cuando = proxima(cfg, ahora, false);
+  return {
+    abierto: false,
+    texto: cuando ? `Ya cerramos · abrimos ${cuando}` : 'Ya cerramos por hoy',
+  };
 }

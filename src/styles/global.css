@@ -1738,3 +1738,57 @@ section[id] {
   background: linear-gradient(135deg, var(--surface-2), var(--paper));
 }
 
+
+/* ---------- hero: estado y más pedido ---------- */
+
+.hero__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.hero__estado::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+
+.hero__estado.is-abierto {
+  color: var(--ink);
+}
+
+.hero__estado.is-abierto::before {
+  background: #2f9e44;
+  box-shadow: 0 0 0 3px rgba(47, 158, 68, 0.16);
+}
+
+.hero__media {
+  position: relative;
+}
+
+.hero__badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--gold);
+  border-radius: 999px;
+  padding: 6px 12px;
+  box-shadow: 0 6px 18px -8px rgba(38, 42, 51, 0.45);
+}
+
+[data-sobre-texto] {
+  white-space: pre-line;
+}
