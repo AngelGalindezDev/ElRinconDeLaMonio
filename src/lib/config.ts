@@ -34,9 +34,13 @@ export async function traerConfig(): Promise<Config> {
   if (!url || !key) return CONFIG_DEF;
 
   try {
-    const res = await fetch(`${url}/rest/v1/configuracion?select=abierto,forzar_abierto,dias,margen_minutos&id=eq.1`, {
-      headers: { apikey: key, Authorization: `Bearer ${key}` },
-    });
+    const res = await fetch(
+      `${url}/rest/v1/configuracion?select=abierto,forzar_abierto,dias,margen_minutos&id=eq.1`,
+      {
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        cache: 'no-store',
+      },
+    );
     if (!res.ok) return CONFIG_DEF;
     const filas = await res.json();
     const c = Array.isArray(filas) ? filas[0] : null;

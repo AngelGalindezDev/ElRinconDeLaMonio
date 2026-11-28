@@ -190,9 +190,25 @@ export default function Carrito({
     return () => window.removeEventListener('menu-actualizado', onMenu);
   }, []);
 
-  // horario del negocio: si está cerrado no se puede confirmar
+  // horario del negocio: se refresca al abrir el carrito y cada minuto
   useEffect(() => {
-    void traerConfig().then(setConfig);
+    let vivo = true;
+    const cargar = () => {
+      void traerConfig().then((c) => {
+        if (vivo) setConfig(c);
+      });
+    };
+    cargar();
+    const timer = setInterval(cargar, 60000);
+    const alVolver = () => {
+      if (document.visibilityState === 'visible') cargar();
+    };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => {
+      vivo = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', alVolver);
+    };
   }, []);
 
   const horario = config ? estadoHorario(config) : { abierto: true, mensaje: '' };
@@ -277,8 +293,7 @@ export default function Carrito({
         setOk(false);
         setEnviado(null);
         setPaso('datos');
-    setReferencia('');
-    quitarCaptura();
+        void traerConfig().then(setConfig);
         setAbierto(true);
         return;
       }
@@ -286,8 +301,7 @@ export default function Carrito({
         e.preventDefault();
         setOk(false);
         setPaso('datos');
-    setReferencia('');
-    quitarCaptura();
+        void traerConfig().then(setConfig);
         setAbierto(true);
       }
     };

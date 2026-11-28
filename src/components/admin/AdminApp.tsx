@@ -620,6 +620,28 @@ export default function AdminApp() {
     setAviso(`Exportados ${cuentas.gastosPeriodo.length} gastos`);
   }
 
+  async function fijarForzar(valor: boolean) {
+    setCfgForzar(valor);
+    if (!supabase) return;
+    const { error } = await supabase
+      .from('configuracion')
+      .update({ forzar_abierto: valor })
+      .eq('id', 1);
+    if (error) setError(error.message);
+    else setAviso(valor ? 'Listo: siempre abierto' : 'Listo: volvió el horario');
+  }
+
+  async function fijarAbierto(valor: boolean) {
+    setCfgAbierto(valor);
+    if (!supabase) return;
+    const { error } = await supabase
+      .from('configuracion')
+      .update({ abierto: valor })
+      .eq('id', 1);
+    if (error) setError(error.message);
+    else setAviso(valor ? 'Tomando pedidos' : 'Pedidos pausados');
+  }
+
   async function guardarHorario() {
     if (!supabase) return;
     setSubiendo(true);
@@ -1237,7 +1259,7 @@ export default function AdminApp() {
             <input
               type="checkbox"
               checked={cfgAbierto}
-              onChange={(e) => setCfgAbierto(e.target.checked)}
+              onChange={(e) => void fijarAbierto(e.target.checked)}
             />
             Tomando pedidos
           </label>
@@ -1246,7 +1268,7 @@ export default function AdminApp() {
             <input
               type="checkbox"
               checked={cfgForzar}
-              onChange={(e) => setCfgForzar(e.target.checked)}
+              onChange={(e) => void fijarForzar(e.target.checked)}
             />
             Siempre abierto <small>(pruebas)</small>
           </label>
