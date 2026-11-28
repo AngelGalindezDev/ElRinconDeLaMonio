@@ -1139,9 +1139,16 @@ section[id] {
 
 .cart-bs {
   display: block;
+  min-height: 1.05em;
   font-size: 0.72rem;
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
+}
+
+/* ocupa el lugar mientras llega la tasa, sin mostrar nada */
+.cart-bs.is-vacio {
+  visibility: hidden;
 }
 
 .cart-codigo {

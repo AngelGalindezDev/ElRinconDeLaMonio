@@ -417,9 +417,10 @@ export default function Carrito({
                 <div className="cart-foot">
                   <span className="cart-total">
                     Total <strong>${total}</strong>
-                    {tasa && total > 0 && (
-                      <small className="cart-bs">≈ Bs {bs(total * tasa)}</small>
-                    )}
+                    {/* el renglón del bolívar está siempre: así no salta el alto */}
+                    <small className={tasa && total > 0 ? 'cart-bs' : 'cart-bs is-vacio'}>
+                      {tasa && total > 0 ? `≈ Bs ${bs(total * tasa)}` : '≈ Bs 0,00'}
+                    </small>
                   </span>
                   <button
                     className="btn btn--primary"
