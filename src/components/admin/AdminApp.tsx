@@ -525,7 +525,10 @@ export default function AdminApp() {
     await cargar();
   }
 
-  async function toggleProducto(p: Producto, campo: 'activo' | 'destacado' | 'agotado') {
+  async function toggleProducto(
+    p: Producto,
+    campo: 'activo' | 'destacado' | 'agotado' | 'sugerido',
+  ) {
     if (!supabase) return;
     const valor = !p[campo];
     setProductos((prev) => prev.map((x) => (x.id === p.id ? { ...x, [campo]: valor } : x)));
@@ -1084,43 +1087,51 @@ export default function AdminApp() {
                 {items.map((p) => (
                   <li key={p.id}>
                     <div className={p.activo ? 'adm-prod' : 'adm-prod is-oculto'}>
-                      {p.imagen_url ? (
-                        <img src={p.imagen_url} alt="" />
-                      ) : (
-                        <div className="adm-prod-ph" />
-                      )}
-                      <div className="adm-prod-info">
-                        <strong>{p.nombre}</strong>
-                        <span className="adm-mute">
-                          {p.precio}
-                          {p.precio_antes ? ` · antes ${p.precio_antes}` : ''}
-                        </span>
-                        <div className="adm-toggles">
-                          <button
-                            className={p.activo ? 'adm-mini is-on' : 'adm-mini'}
-                            onClick={() => toggleProducto(p, 'activo')}
-                          >
-                            {p.activo ? 'Visible' : 'Oculto'}
-                          </button>
-                          <button
-                            className={p.destacado ? 'adm-mini is-on' : 'adm-mini'}
-                            onClick={() => toggleProducto(p, 'destacado')}
-                          >
-                            ★ Destacado
-                          </button>
-                          <button
-                            className={
-                              p.agotado ? 'adm-mini is-on is-agotado' : 'adm-mini'
-                            }
-                            onClick={() => toggleProducto(p, 'agotado')}
-                          >
-                            {p.agotado ? 'Agotado' : 'Se acabó'}
-                          </button>
+                      <div className="adm-prod-fila">
+                        {p.imagen_url ? (
+                          <img src={p.imagen_url} alt="" />
+                        ) : (
+                          <div className="adm-prod-ph" />
+                        )}
+                        <div className="adm-prod-info">
+                          <strong>{p.nombre}</strong>
+                          <span className="adm-mute">
+                            {p.precio}
+                            {p.precio_antes ? ` · antes ${p.precio_antes}` : ''}
+                          </span>
                         </div>
+                        <button className="adm-btn" onClick={() => setEditando({ ...p })}>
+                          Editar
+                        </button>
                       </div>
-                      <button className="adm-btn" onClick={() => setEditando({ ...p })}>
-                        Editar
-                      </button>
+
+                      <div className="adm-toggles">
+                        <button
+                          className={p.activo ? 'adm-mini is-on' : 'adm-mini'}
+                          onClick={() => toggleProducto(p, 'activo')}
+                        >
+                          {p.activo ? 'Visible' : 'Oculto'}
+                        </button>
+                        <button
+                          className={p.destacado ? 'adm-mini is-on' : 'adm-mini'}
+                          onClick={() => toggleProducto(p, 'destacado')}
+                        >
+                          ★ Destacado
+                        </button>
+                        <button
+                          className={p.agotado ? 'adm-mini is-on is-agotado' : 'adm-mini'}
+                          onClick={() => toggleProducto(p, 'agotado')}
+                        >
+                          {p.agotado ? 'Agotado' : 'Se acabó'}
+                        </button>
+                        <button
+                          className={p.sugerido ? 'adm-mini is-on' : 'adm-mini'}
+                          onClick={() => toggleProducto(p, 'sugerido')}
+                          title="Se ofrece como extra rápido en el carrito"
+                        >
+                          + Al pedido
+                        </button>
+                      </div>
                     </div>
                   </li>
                 ))}

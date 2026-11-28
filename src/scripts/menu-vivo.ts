@@ -153,5 +153,9 @@ export async function iniciarMenu() {
   }
 
   // el carrito escucha esto para refrescar su lista sin recargar
-  window.dispatchEvent(new CustomEvent('menu-actualizado', { detail: lista }));
+  const conImagen = lista.map((p) => {
+    const img = document.querySelector<HTMLImageElement>(`[data-foto-id="${p.id}"] img`);
+    return { ...p, imagen: img?.getAttribute('src') || undefined };
+  });
+  window.dispatchEvent(new CustomEvent('menu-actualizado', { detail: conImagen }));
 }

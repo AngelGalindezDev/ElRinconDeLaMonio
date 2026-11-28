@@ -3,7 +3,14 @@ import { supabase } from '../lib/supabase';
 import { traerProductos } from '../lib/productosCliente';
 import { estadoHorario, traerConfig, type Config } from '../lib/config';
 
-type Prod = { id: string; nombre: string; precio: string; agotado?: boolean };
+type Prod = {
+  id: string;
+  nombre: string;
+  precio: string;
+  agotado?: boolean;
+  sugerido?: boolean;
+  imagen?: string;
+};
 type Linea = { nombre: string; precio: string; cantidad: number };
 
 type Datos = { nombre: string; telefono: string; nota: string };
@@ -168,6 +175,8 @@ export default function Carrito({
   const [enviado, setEnviado] = useState<Enviado | null>(null);
   const [error, setError] = useState('');
 
+  const sugeridos = catalogo.filter((p) => p.sugerido && !p.agotado);
+
   const total = lineas.reduce((s, l) => s + precioNum(l.precio) * l.cantidad, 0);
   const cantidad = lineas.reduce((s, l) => s + l.cantidad, 0);
 
@@ -181,6 +190,8 @@ export default function Carrito({
           nombre: String(p.nombre),
           precio: String(p.precio),
           agotado: Boolean(p.agotado),
+          sugerido: Boolean(p.sugerido),
+          imagen: p.imagen ? String(p.imagen) : p.imagen_url ? String(p.imagen_url) : undefined,
         })),
       );
     };
@@ -750,15 +761,51 @@ export default function Carrito({
               <>
                 {!horario.abierto && <p className="cart-cerrado">{horario.mensaje}</p>}
 
+                {sugeridos.length > 0 && (
+                  <div className="cart-sugeridos">
+                    {sugeridos.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        className="cart-sugerido"
+                        onClick={() => cambiar(p, 1)}
+                      >
+                        {p.imagen ? (
+                          <img src={p.imagen} alt="" loading="lazy" />
+                        ) : (
+                          <span className="cart-sugerido__vacio" aria-hidden="true" />
+                        )}
+                        <span>
+                          ¿Sumás un <strong>{p.nombre}</strong>?
+                        </span>
+                        <em>{p.precio}</em>
+                        <b>+</b>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 <div className="cart-lines">
                   {catalogo.map((p) => {
                     const l = lineas.find((x) => x.nombre === p.nombre);
                     const n = l?.cantidad || 0;
                     return (
                       <div key={p.id} className={n > 0 ? 'cart-line is-on' : 'cart-line'}>
-                        <div>
-                          <strong>{p.nombre}</strong>
-                          <span>{p.agotado ? 'Agotado' : p.precio}</span>
+                        <div className="cart-line__info">
+                          {p.imagen ? (
+                            <img
+                              className="cart-line__foto"
+                              src={p.imagen}
+                              alt=""
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className="cart-line__foto cart-line__foto--vacia" aria-hidden="true" />
+                          )}
+                          <div>
+                            <strong>{p.nombre}</strong>
+                            <span>{p.agotado ? 'Agotado' : p.precio}</span>
+                          </div>
                         </div>
                         <div className="cart-stepper">
                           <button

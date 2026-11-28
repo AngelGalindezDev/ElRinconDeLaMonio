@@ -8,6 +8,7 @@ export type ProductoWeb = {
   imagen_url?: string | null;
   destacado?: boolean;
   agotado?: boolean;
+  sugerido?: boolean;
   orden?: number;
 };
 
@@ -19,7 +20,7 @@ export async function traerProductos(): Promise<ProductoWeb[] | null> {
 
   try {
     const res = await fetch(
-      `${url}/rest/v1/productos?select=id,nombre,categoria,precio,precio_antes,descripcion,imagen_url,destacado,agotado,orden&activo=eq.true&order=orden.asc`,
+      `${url}/rest/v1/productos?select=id,nombre,categoria,precio,precio_antes,descripcion,imagen_url,destacado,agotado,sugerido,orden&activo=eq.true&order=orden.asc`,
       { headers: { apikey: key, Authorization: `Bearer ${key}` }, cache: 'no-store' },
     );
     if (!res.ok) return null;

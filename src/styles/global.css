@@ -941,7 +941,7 @@ section[id] {
   background: color-mix(in srgb, var(--gold) 12%, var(--paper));
 }
 
-.cart-line > div:first-child {
+.cart-line__info > div {
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -1714,4 +1714,84 @@ section[id] {
   font-size: 0.82rem;
   background: color-mix(in srgb, var(--gold) 22%, #fff);
   color: var(--ink);
+}
+
+/* foto en la línea del pedido */
+.cart-line__info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cart-line__foto {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 9px;
+  object-fit: cover;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+
+.cart-line__foto--vacia {
+  background: linear-gradient(135deg, var(--surface-2), var(--paper));
+}
+
+/* refresco / sugerido */
+.cart-sugeridos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.cart-sugerido {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  text-align: left;
+  background: color-mix(in srgb, var(--gold) 16%, #fff);
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line));
+  border-radius: 12px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.cart-sugerido:hover {
+  background: color-mix(in srgb, var(--gold) 26%, #fff);
+}
+
+.cart-sugerido img,
+.cart-sugerido__vacio {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+
+.cart-sugerido span {
+  flex: 1;
+}
+
+.cart-sugerido em {
+  font-style: normal;
+  font-weight: 600;
+}
+
+.cart-sugerido b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1rem;
+  line-height: 1;
 }

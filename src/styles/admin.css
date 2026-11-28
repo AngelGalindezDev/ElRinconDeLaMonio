@@ -349,12 +349,18 @@ body {
 
 .adm-prod {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
   padding: 10px;
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 14px;
+}
+
+.adm-prod-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .adm-prod img,
@@ -585,17 +591,21 @@ body {
 }
 
 .adm-toggles {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
-  margin-top: 4px;
 }
 
 .adm-mini {
   font: inherit;
   font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  padding: 3px 8px;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 6px 4px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: transparent;

@@ -61,6 +61,7 @@ export type Producto = {
   imagen_url: string | null;
   destacado: boolean;
   agotado?: boolean;
+  sugerido?: boolean;
   orden: number;
   activo: boolean;
 };
