@@ -2,6 +2,7 @@ export type DiaHorario = { dia: number; desde: string; hasta: string };
 
 export type Config = {
   abierto: boolean;
+  forzar_abierto?: boolean;
   dias: DiaHorario[];
   margen_minutos: number;
 };
@@ -18,6 +19,7 @@ export const DIAS = [
 
 export const CONFIG_DEF: Config = {
   abierto: true,
+  forzar_abierto: false,
   dias: [
     { dia: 5, desde: '16:00', hasta: '23:00' },
     { dia: 6, desde: '16:00', hasta: '23:00' },
@@ -32,7 +34,7 @@ export async function traerConfig(): Promise<Config> {
   if (!url || !key) return CONFIG_DEF;
 
   try {
-    const res = await fetch(`${url}/rest/v1/configuracion?select=abierto,dias,margen_minutos&id=eq.1`, {
+    const res = await fetch(`${url}/rest/v1/configuracion?select=abierto,forzar_abierto,dias,margen_minutos&id=eq.1`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
     });
     if (!res.ok) return CONFIG_DEF;
@@ -41,6 +43,7 @@ export async function traerConfig(): Promise<Config> {
     if (!c) return CONFIG_DEF;
     return {
       abierto: c.abierto !== false,
+      forzar_abierto: c.forzar_abierto === true,
       dias: Array.isArray(c.dias) ? (c.dias as DiaHorario[]) : CONFIG_DEF.dias,
       margen_minutos: Number(c.margen_minutos) || 0,
     };
@@ -77,6 +80,8 @@ function proxima(cfg: Config, ahora: Date, incluirHoy: boolean) {
 }
 
 export function estadoHorario(cfg: Config, ahora = new Date()) {
+  if (cfg.forzar_abierto) return { abierto: true, mensaje: '' };
+
   if (!cfg.abierto) {
     return { abierto: false, mensaje: 'Hoy no estamos tomando pedidos.' };
   }

@@ -231,6 +231,7 @@ export default function AdminApp() {
   const [filtroEstado, setFiltroEstado] = useState<string>('nuevo');
   const [gastos, setGastos] = useState<Gasto[]>([]);
   const [cfgAbierto, setCfgAbierto] = useState(true);
+  const [cfgForzar, setCfgForzar] = useState(false);
   const [cfgDias, setCfgDias] = useState<DiaHorario[]>([]);
   const [cfgMargen, setCfgMargen] = useState(120);
   const [gDesc, setGDesc] = useState('');
@@ -271,10 +272,11 @@ export default function AdminApp() {
     if (pr.data) setProductos(pr.data as Producto[]);
     if (gs.data) setGastos(gs.data as Gasto[]);
     const c = cf.data?.[0] as
-      | { abierto?: boolean; dias?: DiaHorario[]; margen_minutos?: number }
+      | { abierto?: boolean; forzar_abierto?: boolean; dias?: DiaHorario[]; margen_minutos?: number }
       | undefined;
     if (c) {
       setCfgAbierto(c.abierto !== false);
+      setCfgForzar(c.forzar_abierto === true);
       setCfgDias(Array.isArray(c.dias) ? c.dias : []);
       setCfgMargen(Number(c.margen_minutos) || 0);
     }
@@ -625,6 +627,7 @@ export default function AdminApp() {
       .from('configuracion')
       .update({
         abierto: cfgAbierto,
+        forzar_abierto: cfgForzar,
         dias: cfgDias,
         margen_minutos: Number(cfgMargen) || 0,
       })
@@ -1238,6 +1241,22 @@ export default function AdminApp() {
             />
             Tomando pedidos
           </label>
+
+          <label className={cfgForzar ? 'adm-check adm-forzar is-on' : 'adm-check adm-forzar'}>
+            <input
+              type="checkbox"
+              checked={cfgForzar}
+              onChange={(e) => setCfgForzar(e.target.checked)}
+            />
+            Siempre abierto <small>(pruebas)</small>
+          </label>
+
+          {cfgForzar && (
+            <p className="adm-mute adm-forzar__nota">
+              Se ignoran los días y las horas. Al apagarlo vuelve el horario de arriba, tal como
+              estaba.
+            </p>
+          )}
 
           <ul className="adm-horarios">
             {[1, 2, 3, 4, 5, 6, 0].map((dia) => {
