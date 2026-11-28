@@ -9,6 +9,7 @@ type Prod = {
   precio: string;
   agotado?: boolean;
   sugerido?: boolean;
+  activo?: boolean;
   imagen?: string;
 };
 type Linea = { nombre: string; precio: string; cantidad: number };
@@ -175,29 +176,35 @@ export default function Carrito({
   const [enviado, setEnviado] = useState<Enviado | null>(null);
   const [error, setError] = useState('');
 
-  const sugeridos = catalogo.filter((p) => p.sugerido && !p.agotado);
-
   const total = lineas.reduce((s, l) => s + precioNum(l.precio) * l.cantidad, 0);
   const cantidad = lineas.reduce((s, l) => s + l.cantidad, 0);
 
   // la carta puede cambiar sin recargar: el menú vivo avisa por evento
   useEffect(() => {
+    const mapear = (p: Record<string, unknown>) => ({
+      id: String(p.id),
+      nombre: String(p.nombre),
+      precio: String(p.precio),
+      agotado: Boolean(p.agotado),
+      sugerido: Boolean(p.sugerido),
+      activo: p.activo === undefined ? true : Boolean(p.activo),
+      imagen: p.imagen ? String(p.imagen) : p.imagen_url ? String(p.imagen_url) : undefined,
+    });
+
     const poner = (lista: unknown) => {
       if (!Array.isArray(lista)) return;
-      setCatalogo(
-        lista.map((p) => ({
-          id: String(p.id),
-          nombre: String(p.nombre),
-          precio: String(p.precio),
-          agotado: Boolean(p.agotado),
-          sugerido: Boolean(p.sugerido),
-          imagen: p.imagen ? String(p.imagen) : p.imagen_url ? String(p.imagen_url) : undefined,
-        })),
-      );
+      setCatalogo((prev) => {
+        // los productos "solo en compra" no vienen en el menú de la home
+        const extras = prev.filter((p) => p.sugerido);
+        const ids = new Set(extras.map((e) => e.id));
+        const nuevos = lista.map((p) => mapear(p as Record<string, unknown>)).filter((p) => !ids.has(p.id));
+        return [...nuevos, ...extras];
+      });
     };
+
     const onMenu = (e: Event) => poner((e as CustomEvent).detail);
     window.addEventListener('menu-actualizado', onMenu);
-    void traerProductos().then((l) => l && poner(l));
+    void traerProductos({ incluirSoloCompra: true }).then((l) => l && poner(l));
     return () => window.removeEventListener('menu-actualizado', onMenu);
   }, []);
 
@@ -760,30 +767,6 @@ export default function Carrito({
             ) : (
               <>
                 {!horario.abierto && <p className="cart-cerrado">{horario.mensaje}</p>}
-
-                {sugeridos.length > 0 && (
-                  <div className="cart-sugeridos">
-                    {sugeridos.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        className="cart-sugerido"
-                        onClick={() => cambiar(p, 1)}
-                      >
-                        {p.imagen ? (
-                          <img src={p.imagen} alt="" loading="lazy" />
-                        ) : (
-                          <span className="cart-sugerido__vacio" aria-hidden="true" />
-                        )}
-                        <span>
-                          ¿Sumás un <strong>{p.nombre}</strong>?
-                        </span>
-                        <em>{p.precio}</em>
-                        <b>+</b>
-                      </button>
-                    ))}
-                  </div>
-                )}
 
                 <div className="cart-lines">
                   {catalogo.map((p) => {

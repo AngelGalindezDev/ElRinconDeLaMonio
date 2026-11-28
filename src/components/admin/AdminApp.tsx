@@ -623,6 +623,17 @@ export default function AdminApp() {
     setAviso(`Exportados ${cuentas.gastosPeriodo.length} gastos`);
   }
 
+  async function cambiarVisibilidad(p: Producto, valor: 'invisible' | 'visible' | 'compra') {
+    if (!supabase) return;
+    const cambio = {
+      activo: valor !== 'invisible',
+      sugerido: valor === 'compra',
+    };
+    setProductos((prev) => prev.map((x) => (x.id === p.id ? { ...x, ...cambio } : x)));
+    const { error } = await supabase.from('productos').update(cambio).eq('id', p.id);
+    if (error) setError(error.message);
+  }
+
   async function fijarForzar(valor: boolean) {
     setCfgForzar(valor);
     if (!supabase) return;
@@ -1106,12 +1117,29 @@ export default function AdminApp() {
                       </div>
 
                       <div className="adm-toggles">
-                        <button
-                          className={p.activo ? 'adm-mini is-on' : 'adm-mini'}
-                          onClick={() => toggleProducto(p, 'activo')}
+                        <select
+                          className={
+                            !p.activo
+                              ? 'adm-vis'
+                              : p.sugerido
+                                ? 'adm-vis is-compra'
+                                : 'adm-vis is-visible'
+                          }
+                          value={
+                            !p.activo ? 'invisible' : p.sugerido ? 'compra' : 'visible'
+                          }
+                          onChange={(e) =>
+                            void cambiarVisibilidad(
+                              p,
+                              e.target.value as 'invisible' | 'visible' | 'compra',
+                            )
+                          }
+                          aria-label={`Visibilidad de ${p.nombre}`}
                         >
-                          {p.activo ? 'Visible' : 'Oculto'}
-                        </button>
+                          <option value="invisible">Invisible</option>
+                          <option value="visible">Visible</option>
+                          <option value="compra">Solo en compra</option>
+                        </select>
                         <button
                           className={p.destacado ? 'adm-mini is-on' : 'adm-mini'}
                           onClick={() => toggleProducto(p, 'destacado')}
@@ -1123,13 +1151,6 @@ export default function AdminApp() {
                           onClick={() => toggleProducto(p, 'agotado')}
                         >
                           {p.agotado ? 'Agotado' : 'Se acabó'}
-                        </button>
-                        <button
-                          className={p.sugerido ? 'adm-mini is-on' : 'adm-mini'}
-                          onClick={() => toggleProducto(p, 'sugerido')}
-                          title="Se ofrece como extra rápido en el carrito"
-                        >
-                          + Al pedido
                         </button>
                       </div>
                     </div>

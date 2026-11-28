@@ -592,8 +592,36 @@ body {
 
 .adm-toggles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 1.35fr 1fr 1fr;
   gap: 6px;
+}
+
+/* selector de visibilidad: invisible / visible / solo en compra */
+.adm-vis {
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink-soft);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 4px;
+  width: 100%;
+  cursor: pointer;
+  text-align-last: center;
+}
+
+.adm-vis.is-visible {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.adm-vis.is-compra {
+  background: color-mix(in srgb, var(--gold) 26%, #fff);
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--line));
+  color: var(--ink);
 }
 
 .adm-mini {
