@@ -31,6 +31,14 @@ const PERIODOS: { valor: string; texto: string }[] = [
 
 type Periodo = string;
 
+function diasAtras(dia: string) {
+  const [y, m, d] = dia.split('-').map(Number);
+  const fecha = new Date(y, m - 1, d);
+  const ahora = new Date();
+  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+  return Math.round((hoy.getTime() - fecha.getTime()) / 86400000);
+}
+
 function rango(p: Periodo): { desde: string; hasta: string } | null {
   const ahora = new Date();
   const hoy = diaISO(ahora.toISOString());
@@ -168,7 +176,7 @@ export default function AdminApp() {
   const cargar = useCallback(async () => {
     if (!supabase) return;
     const [p, pr, gs] = await Promise.all([
-      supabase.from('pedidos').select('*').order('created_at', { ascending: false }).limit(200),
+      supabase.from('pedidos').select('*').order('created_at', { ascending: false }).limit(500),
       supabase.from('productos').select('*').order('orden', { ascending: true }),
       supabase.from('gastos').select('*').order('fecha', { ascending: false }).limit(300),
     ]);
@@ -355,6 +363,31 @@ export default function AdminApp() {
     await cargar();
   }
 
+  const opciones = useMemo(() => {
+    const dias = pedidos.map((p) => diasAtras(diaISO(p.created_at)));
+    const hay = (min: number, max: number) => dias.some((d) => d >= min && d <= max);
+    const anios = new Set(pedidos.map((p) => String(new Date(p.created_at).getFullYear())));
+    const deltas: Record<string, [number, number]> = {
+      d1: [1, 1],
+      d2: [2, 2],
+      d3: [3, 3],
+      s1: [4, 7],
+      s2: [8, 14],
+      m1: [15, 30],
+      m2: [31, 60],
+    };
+    return PERIODOS.filter((o) => {
+      if (o.valor === 'hoy' || o.valor === 'todo') return true;
+      if (o.valor.startsWith('y')) return anios.has(o.valor.slice(1));
+      const d = deltas[o.valor];
+      return d ? hay(d[0], d[1]) : true;
+    });
+  }, [pedidos]);
+
+  useEffect(() => {
+    if (!opciones.some((o) => o.valor === periodo)) setPeriodo('hoy');
+  }, [opciones, periodo]);
+
   const visibles = useMemo(() => {
     const r = rango(periodo);
     return pedidos.filter((p) => {
@@ -517,7 +550,7 @@ export default function AdminApp() {
               onChange={(e) => setPeriodo(e.target.value)}
               aria-label="Período"
             >
-              {PERIODOS.map((o) => (
+              {opciones.map((o) => (
                 <option key={o.valor} value={o.valor}>
                   {o.texto}
                 </option>
@@ -683,7 +716,7 @@ export default function AdminApp() {
               onChange={(e) => setPeriodo(e.target.value)}
               aria-label="Período"
             >
-              {PERIODOS.map((o) => (
+              {opciones.map((o) => (
                 <option key={o.valor} value={o.valor}>
                   {o.texto}
                 </option>
