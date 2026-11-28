@@ -190,13 +190,13 @@ export default function Carrito({ productos }: { productos: Prod[] }) {
                     />
                   </label>
                   <label>
-                    Teléfono
+                    Teléfono afiliado a WhatsApp
                     <input
                       value={telefono}
                       onChange={(e) => setTelefono(e.target.value)}
                       autoComplete="tel"
                       inputMode="tel"
-                      placeholder="0414…"
+                      placeholder="0414… (con WhatsApp)"
                       required
                     />
                   </label>

@@ -547,7 +547,7 @@ export default function AdminApp() {
                 />
               </label>
               <label>
-                Teléfono
+                Teléfono con WhatsApp
                 <input
                   value={nuevo.telefono}
                   onChange={(e) => setNuevo({ ...nuevo, telefono: e.target.value })}
