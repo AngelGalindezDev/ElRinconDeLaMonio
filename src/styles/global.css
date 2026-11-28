@@ -678,6 +678,29 @@ section[id] {
   color: rgba(236, 234, 230, 0.62);
 }
 
+/* contacto con el desarrollador */
+.footer__dev {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 18px;
+  font-size: 0.78rem;
+  color: rgba(236, 234, 230, 0.55);
+}
+
+.footer__dev a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(236, 234, 230, 0.85);
+}
+
+.footer__dev a:hover {
+  color: var(--gold);
+}
+
 /* ---------- whatsapp flotante ---------- */
 
 .wa-float {

@@ -27,6 +27,18 @@ const anio = new Date().getFullYear();
       </nav>
     </div>
 
+    <div class="footer__dev">
+      <span>¿Algo no funciona en la página?</span>
+      <a
+        href={`https://wa.me/584121456153?text=${encodeURIComponent('Hola, te escribo por la página de El Rincón de la Moño.')}`}
+        target="_blank"
+        rel="noopener"
+      >
+        <IconWhatsApp style="width:1em;height:1em;vertical-align:-.12em" />
+        Escribile al desarrollador · +58 412-145-6153
+      </a>
+    </div>
+
     <div class="footer__bottom">
       <p>© {anio} {negocio.nombre}. Todos los derechos reservados.</p>
       <p>Hecho con <Bow style="width:1em;height:1em;vertical-align:-.15em;color:var(--gold)" /> en {negocio.ciudad}.</p>
