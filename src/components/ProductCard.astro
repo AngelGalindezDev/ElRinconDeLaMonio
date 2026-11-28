@@ -8,6 +8,7 @@ interface Producto {
   precio: string;
   precio_antes?: string | null;
   descripcion: string;
+  agotado?: boolean;
   imagen?: string;
   imagen_url?: string | null;
 }
@@ -29,13 +30,17 @@ const img = producto.imagen
 ---
 
 <div
-  class={`producto ${className}`}
+  class={`producto ${className}${producto.agotado ? ' is-agotado' : ''}`}
   style={style}
   data-producto-id={producto.id}
   data-precio={producto.precio}
 >
   <div class="producto__media" data-foto-id={producto.id}>
-    {producto.precio_antes && <span class="producto__tag">Oferta</span>}
+    {producto.agotado ? (
+      <span class="producto__tag producto__tag--agotado">Agotado</span>
+    ) : (
+      producto.precio_antes && <span class="producto__tag">Oferta</span>
+    )}
     {
       producto.imagen_url ? (
         <img
@@ -75,8 +80,9 @@ const img = producto.imagen
         data-nombre={producto.nombre}
         data-precio={producto.precio}
         aria-label={`Agregar ${producto.nombre} al pedido`}
+        disabled={producto.agotado}
       >
-        + Agregar
+        {producto.agotado ? 'Agotado' : '+ Agregar'}
       </button>
     </div>
   </div>

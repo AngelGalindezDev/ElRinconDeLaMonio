@@ -1,0 +1,45 @@
+---
+---
+
+<section class="instalar" id="instalar">
+  <div class="wrap instalar__inner">
+    <div class="instalar__texto">
+      <span class="eyebrow">La app</span>
+      <h2 class="instalar__title">Llevá la carta en tu celular</h2>
+      <p>
+        Se instala desde el navegador y queda con su ícono, como cualquier app. Sin descargas ni
+        tiendas.
+      </p>
+    </div>
+
+    <div class="instalar__acciones">
+      <button class="btn btn--primary" id="btn-instalar" hidden>Instalar app</button>
+      <p class="instalar__ayuda" id="instalar-ayuda">
+        En Chrome: menú <strong>⋮</strong> → <strong>Instalar aplicación</strong>.<br />
+        En iPhone: <strong>Compartir</strong> → <strong>Agregar a inicio</strong>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const boton = document.getElementById('btn-instalar');
+  let prompt: Event & { prompt?: () => Promise<void> } | null = null;
+
+  window.addEventListener('beforeinstallprompt', (evento) => {
+    evento.preventDefault();
+    prompt = evento as Event & { prompt?: () => Promise<void> };
+    if (boton) boton.hidden = false;
+  });
+
+  boton?.addEventListener('click', async () => {
+    if (!prompt?.prompt) return;
+    await prompt.prompt();
+    prompt = null;
+    boton.hidden = true;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    if (boton) boton.hidden = true;
+  });
+</script>

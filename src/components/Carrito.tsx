@@ -1,8 +1,9 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { traerProductos } from '../lib/productosCliente';
+import { estadoHorario, traerConfig, type Config } from '../lib/config';
 
-type Prod = { id: string; nombre: string; precio: string };
+type Prod = { id: string; nombre: string; precio: string; agotado?: boolean };
 type Linea = { nombre: string; precio: string; cantidad: number };
 
 type Datos = { nombre: string; telefono: string; nota: string };
@@ -146,6 +147,7 @@ export default function Carrito({
 }) {
   const [catalogo, setCatalogo] = useState<Prod[]>(productos);
   const [tasa, setTasa] = useState<number | null>(null);
+  const [config, setConfig] = useState<Config | null>(null);
   const [lineas, setLineas] = useState<Linea[]>([]);
   const [abierto, setAbierto] = useState(false);
   const [hidratado, setHidratado] = useState(false);
@@ -178,6 +180,7 @@ export default function Carrito({
           id: String(p.id),
           nombre: String(p.nombre),
           precio: String(p.precio),
+          agotado: Boolean(p.agotado),
         })),
       );
     };
@@ -186,6 +189,13 @@ export default function Carrito({
     void traerProductos().then((l) => l && poner(l));
     return () => window.removeEventListener('menu-actualizado', onMenu);
   }, []);
+
+  // horario del negocio: si está cerrado no se puede confirmar
+  useEffect(() => {
+    void traerConfig().then(setConfig);
+  }, []);
+
+  const horario = config ? estadoHorario(config) : { abierto: true, mensaje: '' };
 
   // tasa del dólar para mostrar el total en bolívares
   useEffect(() => {
@@ -311,7 +321,7 @@ export default function Carrito({
   async function achicar(file: File): Promise<Blob> {
     try {
       const bitmap = await createImageBitmap(file);
-      const max = 1000;
+      const max = 1400;
       const escala = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
       const canvas = document.createElement('canvas');
       canvas.width = Math.round(bitmap.width * escala);
@@ -320,7 +330,7 @@ export default function Carrito({
       if (!ctx) return file;
       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       return await new Promise<Blob>((res) =>
-        canvas.toBlob((b) => res(b || file), 'image/jpeg', 0.82),
+        canvas.toBlob((b) => res(b || file), 'image/jpeg', 0.85),
       );
     } catch {
       return file;
@@ -381,12 +391,21 @@ export default function Carrito({
   }
 
   function confirmar() {
+    if (!horario.abierto) {
+      setError(horario.mensaje);
+      return;
+    }
     if (!nombre.trim() || telefono.trim().length < 7) {
       setError('Completá tu nombre y un teléfono.');
       return;
     }
     if (lineas.length === 0) {
       setError('Agregá al menos un producto.');
+      return;
+    }
+    const agotado = lineas.find((l) => catalogo.find((p) => p.nombre === l.nombre)?.agotado);
+    if (agotado) {
+      setError(`${agotado.nombre} se acabó. Quitalo del pedido para seguir.`);
       return;
     }
     setError('');
@@ -715,6 +734,8 @@ export default function Carrito({
               </div>
             ) : (
               <>
+                {!horario.abierto && <p className="cart-cerrado">{horario.mensaje}</p>}
+
                 <div className="cart-lines">
                   {catalogo.map((p) => {
                     const l = lineas.find((x) => x.nombre === p.nombre);
@@ -723,7 +744,7 @@ export default function Carrito({
                       <div key={p.id} className={n > 0 ? 'cart-line is-on' : 'cart-line'}>
                         <div>
                           <strong>{p.nombre}</strong>
-                          <span>{p.precio}</span>
+                          <span>{p.agotado ? 'Agotado' : p.precio}</span>
                         </div>
                         <div className="cart-stepper">
                           <button
@@ -738,6 +759,7 @@ export default function Carrito({
                           <button
                             type="button"
                             onClick={() => cambiar(p, 1)}
+                            disabled={Boolean(p.agotado)}
                             aria-label={`Agregar uno de ${p.nombre}`}
                           >
                             +
@@ -794,9 +816,9 @@ export default function Carrito({
                   <button
                     className="btn btn--primary"
                     onClick={confirmar}
-                    disabled={cantidad === 0}
+                    disabled={cantidad === 0 || !horario.abierto}
                   >
-                    Continuar
+                    {horario.abierto ? 'Continuar' : 'Cerrado'}
                   </button>
                 </div>
                 <p className="cart-hint">Delivery gratis en todo Mijagüito.</p>

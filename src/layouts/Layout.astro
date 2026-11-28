@@ -14,6 +14,9 @@ const {
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const esPanel = Astro.url.pathname.startsWith('/panel');
+const manifest = esPanel ? '/panel.webmanifest' : '/manifest.webmanifest';
+const appleIcon = esPanel ? '/icons/panel-192.png' : '/icons/site-192.png';
 const og = new URL(ogImage.src, Astro.site);
 
 const schema = {
@@ -53,6 +56,11 @@ const schema = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href={manifest} />
+    <link rel="apple-touch-icon" href={appleIcon} />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content={esPanel ? 'Panel' : 'La Moño'} />
     <meta name="theme-color" content="#ecebe7" />
     {Astro.url.pathname.startsWith('/panel') && <meta name="robots" content="noindex" />}
     <meta name="generator" content={Astro.generator} />
@@ -106,6 +114,13 @@ const schema = {
         );
         els.forEach((el) => io.observe(el));
       })();
+    </script>
+    <script is:inline>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
     </script>
   </body>
 </html>

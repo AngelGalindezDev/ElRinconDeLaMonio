@@ -60,6 +60,7 @@ export type Producto = {
   descripcion: string;
   imagen_url: string | null;
   destacado: boolean;
+  agotado?: boolean;
   orden: number;
   activo: boolean;
 };

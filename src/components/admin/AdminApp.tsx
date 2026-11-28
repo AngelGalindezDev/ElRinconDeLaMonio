@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { supabase, setRecordar, type Gasto, type ItemPedido, type Pedido, type Producto } from '../../lib/supabase';
+import { DIAS, type DiaHorario } from '../../lib/config';
 
 const ESTADOS = ['nuevo', 'preparando', 'listo', 'entregado', 'cancelado'];
 
@@ -225,10 +226,13 @@ export default function AdminApp() {
   const [recordar, setRecordarState] = useState(true);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
-  const [tab, setTab] = useState<'pedidos' | 'productos' | 'cuentas'>('pedidos');
+  const [tab, setTab] = useState<'pedidos' | 'productos' | 'cuentas' | 'horario'>('pedidos');
   const [periodo, setPeriodo] = useState<Periodo>('hoy');
   const [filtroEstado, setFiltroEstado] = useState<string>('nuevo');
   const [gastos, setGastos] = useState<Gasto[]>([]);
+  const [cfgAbierto, setCfgAbierto] = useState(true);
+  const [cfgDias, setCfgDias] = useState<DiaHorario[]>([]);
+  const [cfgMargen, setCfgMargen] = useState(120);
   const [gDesc, setGDesc] = useState('');
   const [gMonto, setGMonto] = useState('');
   const [gFecha, setGFecha] = useState(hoyISO);
@@ -257,14 +261,23 @@ export default function AdminApp() {
 
   const cargar = useCallback(async () => {
     if (!supabase) return;
-    const [p, pr, gs] = await Promise.all([
+    const [p, pr, gs, cf] = await Promise.all([
       supabase.from('pedidos').select('*').order('created_at', { ascending: false }).limit(500),
       supabase.from('productos').select('*').order('orden', { ascending: true }),
       supabase.from('gastos').select('*').order('fecha', { ascending: false }).limit(300),
+      supabase.from('configuracion').select('*').eq('id', 1),
     ]);
     if (p.data) setPedidos(p.data as Pedido[]);
     if (pr.data) setProductos(pr.data as Producto[]);
     if (gs.data) setGastos(gs.data as Gasto[]);
+    const c = cf.data?.[0] as
+      | { abierto?: boolean; dias?: DiaHorario[]; margen_minutos?: number }
+      | undefined;
+    if (c) {
+      setCfgAbierto(c.abierto !== false);
+      setCfgDias(Array.isArray(c.dias) ? c.dias : []);
+      setCfgMargen(Number(c.margen_minutos) || 0);
+    }
   }, []);
 
   useEffect(() => {
@@ -510,7 +523,7 @@ export default function AdminApp() {
     await cargar();
   }
 
-  async function toggleProducto(p: Producto, campo: 'activo' | 'destacado') {
+  async function toggleProducto(p: Producto, campo: 'activo' | 'destacado' | 'agotado') {
     if (!supabase) return;
     const valor = !p[campo];
     setProductos((prev) => prev.map((x) => (x.id === p.id ? { ...x, [campo]: valor } : x)));
@@ -547,6 +560,88 @@ export default function AdminApp() {
       setAviso('Foto actualizada');
     }
     setSubiendo(false);
+  }
+
+  function descargarCsv(nombre: string, filas: (string | number)[][]) {
+    const texto = filas
+      .map((f) => f.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';'))
+      .join('\r\n');
+    const blob = new Blob(['\uFEFF' + texto], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = nombre;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function fechaArchivo() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+      d.getDate(),
+    ).padStart(2, '0')}`;
+  }
+
+  function exportarPedidos() {
+    const filas: (string | number)[][] = [
+      ['Fecha', 'Hora', 'Cliente', 'Teléfono', 'Estado', 'Pago', 'Productos', 'Nota', 'Total USD', 'Código'],
+      ...enPeriodo.map((p) => {
+        const d = new Date(p.created_at);
+        return [
+          d.toLocaleDateString('es-VE'),
+          d.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }),
+          p.cliente,
+          p.telefono || '',
+          p.estado,
+          p.pago || '',
+          (p.items || []).map((i) => `${i.cantidad}x ${i.nombre}`).join(' | '),
+          p.nota || '',
+          Number(p.total || 0).toFixed(2).replace('.', ','),
+          p.codigo || '',
+        ];
+      }),
+    ];
+    descargarCsv(`pedidos-${fechaArchivo()}.csv`, filas);
+    setAviso(`Exportados ${enPeriodo.length} pedidos`);
+  }
+
+  function exportarGastos() {
+    const filas: (string | number)[][] = [
+      ['Fecha', 'Descripción', 'Monto USD'],
+      ...cuentas.gastosPeriodo.map((g) => [
+        new Date(g.fecha + 'T12:00:00').toLocaleDateString('es-VE'),
+        g.descripcion,
+        Number(g.monto).toFixed(2).replace('.', ','),
+      ]),
+    ];
+    descargarCsv(`gastos-${fechaArchivo()}.csv`, filas);
+    setAviso(`Exportados ${cuentas.gastosPeriodo.length} gastos`);
+  }
+
+  async function guardarHorario() {
+    if (!supabase) return;
+    setSubiendo(true);
+    const { error } = await supabase
+      .from('configuracion')
+      .update({
+        abierto: cfgAbierto,
+        dias: cfgDias,
+        margen_minutos: Number(cfgMargen) || 0,
+      })
+      .eq('id', 1);
+    setSubiendo(false);
+    if (error) setError(error.message);
+    else setAviso('Horario guardado');
+  }
+
+  function cambiarDia(dia: number, cambio: Partial<DiaHorario> | null) {
+    setCfgDias((prev) => {
+      const otros = prev.filter((d) => Number(d.dia) !== dia);
+      if (cambio === null) return otros;
+      const actual =
+        prev.find((d) => Number(d.dia) === dia) || { dia, desde: '16:00', hasta: '23:00' };
+      return [...otros, { ...actual, ...cambio }].sort((a, b) => Number(a.dia) - Number(b.dia));
+    });
   }
 
   async function agregarGasto() {
@@ -748,6 +843,12 @@ export default function AdminApp() {
             onClick={() => setTab('cuentas')}
           >
             Cuentas
+          </button>
+          <button
+            className={tab === 'horario' ? 'adm-tab is-on' : 'adm-tab'}
+            onClick={() => setTab('horario')}
+          >
+            Horario
           </button>
         </nav>
         <button
@@ -982,6 +1083,14 @@ export default function AdminApp() {
                           >
                             ★ Destacado
                           </button>
+                          <button
+                            className={
+                              p.agotado ? 'adm-mini is-on is-agotado' : 'adm-mini'
+                            }
+                            onClick={() => toggleProducto(p, 'agotado')}
+                          >
+                            {p.agotado ? 'Agotado' : 'Se acabó'}
+                          </button>
                         </div>
                       </div>
                       <button className="adm-btn" onClick={() => setEditando({ ...p })}>
@@ -1092,6 +1201,94 @@ export default function AdminApp() {
               ))}
             </ul>
           )}
+
+          <div className="adm-exportar">
+            <div>
+              <strong>Exportar</strong>
+              <small>Planilla para Excel del período elegido</small>
+            </div>
+            <button className="adm-btn" onClick={exportarPedidos}>
+              Pedidos
+            </button>
+            <button className="adm-btn" onClick={exportarGastos}>
+              Gastos
+            </button>
+          </div>
+        </section>
+      )}
+
+      {tab === 'horario' && (
+        <section className="adm-sec">
+          <div className="adm-sec-head">
+            <h2>Horario</h2>
+            <button className="adm-btn adm-btn--primary" onClick={() => void guardarHorario()}>
+              Guardar
+            </button>
+          </div>
+
+          <p className="adm-mute" style={{ marginBottom: 12 }}>
+            Fuera de este horario la web no deja confirmar pedidos.
+          </p>
+
+          <label className="adm-check adm-horario-abierto">
+            <input
+              type="checkbox"
+              checked={cfgAbierto}
+              onChange={(e) => setCfgAbierto(e.target.checked)}
+            />
+            Tomando pedidos
+          </label>
+
+          <ul className="adm-horarios">
+            {[1, 2, 3, 4, 5, 6, 0].map((dia) => {
+              const h = cfgDias.find((d) => Number(d.dia) === dia);
+              return (
+                <li key={dia} className="adm-dia">
+                  <label className="adm-check">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(h)}
+                      onChange={(e) => cambiarDia(dia, e.target.checked ? {} : null)}
+                    />
+                    {DIAS[dia]}
+                  </label>
+
+                  {h ? (
+                    <span className="adm-dia__horas">
+                      <input
+                        type="time"
+                        value={h.desde}
+                        onChange={(e) => cambiarDia(dia, { desde: e.target.value })}
+                      />
+                      <span>a</span>
+                      <input
+                        type="time"
+                        value={h.hasta}
+                        onChange={(e) => cambiarDia(dia, { hasta: e.target.value })}
+                      />
+                    </span>
+                  ) : (
+                    <span className="adm-mute adm-dia__cerrado">Cerrado</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+
+          <label className="adm-margen">
+            Últimos pedidos
+            <span>
+              <input
+                type="number"
+                min={0}
+                max={240}
+                step={15}
+                value={cfgMargen}
+                onChange={(e) => setCfgMargen(Number(e.target.value))}
+              />{' '}
+              minutos antes de cerrar
+            </span>
+          </label>
         </section>
       )}
 

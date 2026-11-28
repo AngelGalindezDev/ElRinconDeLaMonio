@@ -172,3 +172,15 @@ git ls-files | grep -i env    # solo debe salir .env.example
 No hace falta adapter: la web es estática y el panel habla directo con Supabase.
 Los redirects `/home → /` y `/admin → /panel` están en `public/_redirects`.
 
+
+
+## PWA, agotados, horario y exportar
+
+- **App instalable:** `public/manifest.webmanifest` (gallina) y `public/panel.webmanifest`
+  (moño). Service worker en `public/sw.js`. La sección "Llevá la carta en tu celular"
+  usa el evento `beforeinstallprompt`.
+- **Agotado:** columna `productos.agotado`; se prende desde la pestaña Menú ("Se acabó").
+- **Horario:** tabla `configuracion` (días, horas y margen de 120 min). Pestaña **Horario**.
+  Fuera de horario el carrito no deja confirmar y la home muestra los horarios reales.
+- **Exportar:** en Cuentas, botones Pedidos/Gastos que descargan un CSV (con BOM y `;`)
+  del período elegido; se abre en Excel.

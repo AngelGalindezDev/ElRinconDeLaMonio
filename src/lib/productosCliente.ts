@@ -7,6 +7,7 @@ export type ProductoWeb = {
   descripcion: string;
   imagen_url?: string | null;
   destacado?: boolean;
+  agotado?: boolean;
   orden?: number;
 };
 
@@ -18,7 +19,7 @@ export async function traerProductos(): Promise<ProductoWeb[] | null> {
 
   try {
     const res = await fetch(
-      `${url}/rest/v1/productos?select=id,nombre,categoria,precio,precio_antes,descripcion,imagen_url,destacado,orden&activo=eq.true&order=orden.asc`,
+      `${url}/rest/v1/productos?select=id,nombre,categoria,precio,precio_antes,descripcion,imagen_url,destacado,agotado,orden&activo=eq.true&order=orden.asc`,
       { headers: { apikey: key, Authorization: `Bearer ${key}` } },
     );
     if (!res.ok) return null;

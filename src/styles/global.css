@@ -1634,3 +1634,84 @@ section[id] {
   padding: 5px 10px;
   cursor: pointer;
 }
+
+/* ---------- instalar la app ---------- */
+
+.instalar {
+  background: var(--ink);
+  color: var(--paper);
+  padding-block: clamp(36px, 6vw, 56px);
+}
+
+.instalar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.instalar__texto {
+  max-width: 46ch;
+}
+
+.instalar__texto .eyebrow {
+  color: var(--gold);
+}
+
+.instalar__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  margin: 8px 0 8px;
+}
+
+.instalar__texto p {
+  color: rgba(236, 234, 230, 0.74);
+  font-size: 0.92rem;
+}
+
+.instalar__acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.instalar__ayuda {
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: rgba(236, 234, 230, 0.6);
+}
+
+.instalar__ayuda strong {
+  color: var(--paper);
+}
+
+/* producto agotado */
+.producto.is-agotado .producto__media img {
+  filter: grayscale(0.7) opacity(0.55);
+}
+
+.producto.is-agotado .producto__price {
+  opacity: 0.5;
+}
+
+.producto__tag--agotado {
+  background: var(--ink);
+}
+
+.producto__add:disabled {
+  background: var(--line-strong);
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+/* aviso de local cerrado */
+.cart-cerrado {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  background: color-mix(in srgb, var(--gold) 22%, #fff);
+  color: var(--ink);
+}

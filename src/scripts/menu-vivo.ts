@@ -47,17 +47,23 @@ function crearTarjeta(p: ProductoWeb): HTMLElement {
 
 function actualizar(card: HTMLElement, p: ProductoWeb) {
   card.dataset.precio = p.precio;
+  card.classList.toggle('is-agotado', Boolean(p.agotado));
 
   const media = card.querySelector<HTMLElement>('.producto__media');
   if (media) {
-    let tag = media.querySelector('.producto__tag');
-    if (p.precio_antes && !tag) {
+    const etiqueta = p.agotado ? 'Agotado' : p.precio_antes ? 'Oferta' : '';
+    let tag = media.querySelector<HTMLElement>('.producto__tag');
+    if (etiqueta && !tag) {
       tag = document.createElement('span');
       tag.className = 'producto__tag';
-      tag.textContent = 'Oferta';
       media.prepend(tag);
-    } else if (!p.precio_antes && tag) {
+    } else if (!etiqueta && tag) {
       tag.remove();
+      tag = null;
+    }
+    if (tag) {
+      tag.textContent = etiqueta;
+      tag.classList.toggle('producto__tag--agotado', Boolean(p.agotado));
     }
 
     const src = p.imagen_url || locales.get(p.id) || '';
@@ -94,11 +100,13 @@ function actualizar(card: HTMLElement, p: ProductoWeb) {
     }
   }
 
-  const btn = card.querySelector<HTMLElement>('[data-add]');
+  const btn = card.querySelector<HTMLButtonElement>('[data-add]');
   if (btn) {
     btn.dataset.id = p.id;
     btn.dataset.nombre = p.nombre;
     btn.dataset.precio = p.precio;
+    btn.disabled = Boolean(p.agotado);
+    btn.textContent = p.agotado ? 'Agotado' : '+ Agregar';
     btn.setAttribute('aria-label', `Agregar ${p.nombre} al pedido`);
   }
 }

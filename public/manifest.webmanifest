@@ -1,0 +1,22 @@
+{
+  "name": "El Rincón de la Moño",
+  "short_name": "La Moño",
+  "description": "Pollo, arepas y salchipapas en Mijagüito. Pedí desde el celular.",
+  "start_url": "/home/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ecebe7",
+  "theme_color": "#ecebe7",
+  "lang": "es-VE",
+  "icons": [
+    { "src": "/icons/site-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/site-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icons/site-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -425,6 +425,7 @@ body {
 }
 
 .adm-check {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 8px;
@@ -1017,4 +1018,134 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+/* producto agotado en el panel */
+.adm-mini.is-agotado {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* horario */
+.adm-horario-abierto {
+  margin-bottom: 14px;
+}
+
+.adm-horarios {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adm-dia {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.adm-dia .adm-check {
+  min-width: 130px;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 0;
+  text-transform: capitalize;
+}
+
+.adm-horario-abierto.adm-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 0;
+  margin-bottom: 14px;
+}
+
+.adm-dia__horas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.adm-dia__horas input {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 5px 8px;
+}
+
+.adm-dia__cerrado {
+  font-size: 0.8rem;
+}
+
+.adm-margen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.adm-margen span {
+  font-weight: 400;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.adm-margen input {
+  width: 76px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+/* exportar */
+.adm-exportar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 12px;
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+}
+
+.adm-exportar div {
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adm-exportar strong {
+  font-size: 0.9rem;
+}
+
+.adm-exportar small {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
 }

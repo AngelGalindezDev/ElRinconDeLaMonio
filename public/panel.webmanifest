@@ -1,0 +1,22 @@
+{
+  "name": "Panel · El Rincón de la Moño",
+  "short_name": "Panel Moño",
+  "description": "Pedidos, menú y cuentas de El Rincón de la Moño.",
+  "start_url": "/panel",
+  "scope": "/panel",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ecebe7",
+  "theme_color": "#2b2730",
+  "lang": "es-VE",
+  "icons": [
+    { "src": "/icons/panel-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/panel-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icons/panel-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
