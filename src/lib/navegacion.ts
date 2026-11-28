@@ -7,9 +7,9 @@ export type Enlace = {
 };
 
 const DEF: Enlace[] = [
-  { id: '1', etiqueta: 'La carta', href: '#carta', orden: 1, activo: true },
-  { id: '2', etiqueta: 'Sobre la Moño', href: '#sobre', orden: 2, activo: true },
-  { id: '3', etiqueta: 'Dónde encontrarnos', href: '#visita', orden: 3, activo: true },
+  { id: '1', etiqueta: 'La carta', href: '/home#carta', orden: 1, activo: true },
+  { id: '2', etiqueta: 'Sobre la Moño', href: '/home#sobre', orden: 2, activo: true },
+  { id: '3', etiqueta: 'Dónde encontrarnos', href: '/home#donde', orden: 3, activo: true },
 ];
 
 export async function getNavegacion(): Promise<Enlace[]> {

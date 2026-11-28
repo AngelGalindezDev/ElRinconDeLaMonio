@@ -329,7 +329,7 @@ export default function Carrito({
                   >
                     Enviar por WhatsApp
                   </a>
-                  <a className="btn btn--ghost" href={`/pedido?c=${enviado.codigo}`}>
+                  <a className="btn btn--ghost" href={`/home/?c=${enviado.codigo}#pedido`}>
                     Ver estado
                   </a>
                   <button className="btn btn--ghost" onClick={() => setAbierto(false)}>

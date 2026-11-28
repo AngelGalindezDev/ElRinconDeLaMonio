@@ -1,58 +1,50 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
 import negocio from '../data/negocio.json';
 
-const whatsapp = `https://wa.me/${negocio.whatsapp}`;
+const whatsappBase = `https://wa.me/${negocio.whatsapp}`;
 ---
 
-<Layout
-  title="Estado del pedido · El Rincón de la Moño"
-  description="Consultá el estado de tu pedido con el código que te dimos."
->
-  <Header />
-
-  <main class="seguimiento">
-    <div class="wrap">
-      <div class="seg-card">
+<section class="section section--surface" id="pedido">
+  <div class="wrap">
+    <div class="section__head reveal">
+      <div>
         <span class="eyebrow">Seguimiento</span>
-        <h1 class="section__title" style="font-size:1.9rem;margin-top:8px">¿Cómo va tu pedido?</h1>
-        <p style="margin-top:10px;font-size:.9rem;color:var(--ink-soft)">
+        <h2 class="section__title" style="margin-top:10px">¿Cómo va tu pedido?</h2>
+        <p class="section__intro">
           Poné el código de 6 letras que te dimos al confirmar. Sirve por 12 horas.
         </p>
+      </div>
+    </div>
 
-        <form class="seg-busca" id="seg-form">
-          <input
-            id="seg-codigo"
-            name="c"
-            maxlength="6"
-            placeholder="ABC123"
-            autocomplete="off"
-            spellcheck="false"
-            aria-label="Código del pedido"
-            required
-          />
-          <button class="btn btn--primary" type="submit">Buscar</button>
-        </form>
+    <div class="seg-card">
+      <form class="seg-busca" id="seg-form">
+        <input
+          id="seg-codigo"
+          name="c"
+          maxlength="6"
+          placeholder="ABC123"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="Código del pedido"
+          required
+        />
+        <button class="btn btn--primary" type="submit">Buscar</button>
+      </form>
 
-        <p class="seg-error" id="seg-error" hidden></p>
+      <p class="seg-error" id="seg-error" hidden></p>
 
-        <div id="seg-resultado" hidden>
-          <ol class="seg-pasos" id="seg-pasos"></ol>
-          <div class="seg-datos" id="seg-datos"></div>
-          <div class="cart-ok__actions" style="justify-content:flex-start">
-            <a class="btn btn--ghost" id="seg-wa" href={whatsapp} target="_blank" rel="noopener">
-              Escribir por WhatsApp
-            </a>
-          </div>
+      <div id="seg-resultado" hidden>
+        <ol class="seg-pasos" id="seg-pasos"></ol>
+        <div class="seg-datos" id="seg-datos"></div>
+        <div class="cart-ok__actions" style="justify-content:flex-start">
+          <a class="btn btn--ghost" id="seg-wa" href={whatsappBase} target="_blank" rel="noopener">
+            Escribir por WhatsApp
+          </a>
         </div>
       </div>
     </div>
-  </main>
-
-  <Footer />
-</Layout>
+  </div>
+</section>
 
 <script>
   import negocio from '../data/negocio.json';
@@ -136,9 +128,7 @@ const whatsapp = `https://wa.me/${negocio.whatsapp}`;
     const p = Array.isArray(filas) ? (filas[0] as Pedido | undefined) : undefined;
 
     if (!p) {
-      mostrarError(
-        'No encontramos ese código. Revisá las letras o escribinos por WhatsApp.',
-      );
+      mostrarError('No encontramos ese código. Revisá las letras o escribinos por WhatsApp.');
       return;
     }
 
@@ -150,8 +140,7 @@ const whatsapp = `https://wa.me/${negocio.whatsapp}`;
       if (cancelado) {
         const li = document.createElement('li');
         li.className = 'seg-paso is-actual';
-        li.innerHTML =
-          '<span class="seg-paso__punto">×</span><span>Pedido cancelado</span>';
+        li.innerHTML = '<span class="seg-paso__punto">×</span><span>Pedido cancelado</span>';
         pasos.appendChild(li);
       } else {
         PASOS.forEach(([, texto], i) => {
@@ -173,9 +162,7 @@ const whatsapp = `https://wa.me/${negocio.whatsapp}`;
     const total = Number(p.total) || 0;
 
     if (datos) {
-      const lista = (p.items || [])
-        .map((i) => `${i.cantidad} × ${i.nombre}`)
-        .join('<br>');
+      const lista = (p.items || []).map((i) => `${i.cantidad} × ${i.nombre}`).join('<br>');
       const fecha = new Date(p.created_at).toLocaleString('es-VE', {
         day: '2-digit',
         month: '2-digit',
@@ -196,12 +183,10 @@ const whatsapp = `https://wa.me/${negocio.whatsapp}`;
       botonWa.href = `https://wa.me/${negocio.whatsapp}?text=${encodeURIComponent(
         `Hola, te escribo por el pedido ${p.codigo}.`,
       )}`;
-      botonWa.hidden = false;
     }
 
     if (resultado) resultado.hidden = false;
 
-    // los bolívares llegan después, sin frenar la vista
     void tasaBs().then((tasa) => {
       const marca = document.getElementById('seg-bs');
       if (tasa && marca) {

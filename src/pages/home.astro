@@ -7,6 +7,7 @@ import ProductCard from '../components/ProductCard.astro';
 import Bow from '../components/Bow.astro';
 import IconWhatsApp from '../components/IconWhatsApp.astro';
 import Carrito from '../components/Carrito.tsx';
+import Seguimiento from '../components/Seguimiento.astro';
 
 import negocio from '../data/negocio.json';
 import { getProductos } from '../lib/productos';
@@ -133,7 +134,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
     </section>
 
     <!-- Visita -->
-    <section class="section" id="visita">
+    <section class="section" id="donde">
       <div class="wrap">
         <div class="section__head reveal">
           <div>
@@ -181,6 +182,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
         </div>
       </div>
     </section>
+    <Seguimiento />
   </main>
 
   <Carrito

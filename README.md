@@ -58,7 +58,7 @@ La **carta completa se sincroniza en el navegador**: la home pide los productos 
 al cargar y actualiza precios, ofertas, fotos, nombres y visibilidad sin esperar un rebuild.
 Los productos nuevos aparecen y los ocultos desaparecen. El carrito usa la misma lista.
 
-Cada pedido web recibe un **código de 6 letras** (`/pedido?c=ABC123`) para consultar el
+Cada pedido web recibe un **código de 6 letras** (`/home/?c=ABC123#pedido`) para consultar el
 estado durante 12 horas, sin exponer la tabla de pedidos (función `estado_pedido`).
 
 El panel avisa los **pedidos nuevos** cada 25 segundos: suena, cambia el título de la pestaña

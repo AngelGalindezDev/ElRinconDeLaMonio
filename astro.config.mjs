@@ -6,7 +6,7 @@ export default defineConfig({
   site: 'https://elrincondelamono.com.ar',
   integrations: [
     react(),
-    sitemap({ filter: (page) => !/\/(panel|admin|home)\/?$/.test(page) }),
+    sitemap({ filter: (page) => !/\/(panel|admin)\/?$/.test(page) }),
   ],
   build: { inlineStylesheets: 'auto' },
   vite: {
@@ -14,7 +14,7 @@ export default defineConfig({
     server: { allowedHosts: true },
   },
   redirects: {
-    '/home': '/',
+    '/': '/home/',
     '/admin': '/panel',
   },
 });
