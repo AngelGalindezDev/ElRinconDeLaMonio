@@ -227,7 +227,7 @@ export default function AdminApp() {
   const [cargando, setCargando] = useState(false);
   const [tab, setTab] = useState<'pedidos' | 'productos' | 'cuentas'>('pedidos');
   const [periodo, setPeriodo] = useState<Periodo>('hoy');
-  const [filtroEstado, setFiltroEstado] = useState<string>('todos');
+  const [filtroEstado, setFiltroEstado] = useState<string>('nuevo');
   const [gastos, setGastos] = useState<Gasto[]>([]);
   const [gDesc, setGDesc] = useState('');
   const [gMonto, setGMonto] = useState('');
@@ -818,13 +818,6 @@ export default function AdminApp() {
           </div>
 
           <div className="adm-estados-filtro">
-            <button
-              type="button"
-              className={filtroEstado === 'todos' ? 'adm-chip is-on' : 'adm-chip'}
-              onClick={() => setFiltroEstado('todos')}
-            >
-              Todos <span className="adm-chip__n">{enPeriodo.length}</span>
-            </button>
             {ESTADOS.map((e) => (
               <button
                 key={e}
@@ -835,6 +828,13 @@ export default function AdminApp() {
                 {e} <span className="adm-chip__n">{conteoEstados[e] || 0}</span>
               </button>
             ))}
+            <button
+              type="button"
+              className={filtroEstado === 'todos' ? 'adm-chip is-on' : 'adm-chip'}
+              onClick={() => setFiltroEstado('todos')}
+            >
+              Todos <span className="adm-chip__n">{enPeriodo.length}</span>
+            </button>
           </div>
 
           {visibles.length === 0 && <p className="adm-mute">No hay pedidos en este filtro.</p>}
