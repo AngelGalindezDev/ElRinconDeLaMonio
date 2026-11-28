@@ -435,6 +435,7 @@ section[id] {
 .producto__body {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: 6px;
   padding: 14px 14px 16px;
 }
@@ -780,7 +781,8 @@ section[id] {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: auto;
+  padding-top: 10px;
 }
 
 .producto__add {
