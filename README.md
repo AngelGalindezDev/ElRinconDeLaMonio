@@ -72,6 +72,9 @@ El **Pago Móvil** se configura en `src/data/negocio.json` → `pagoMovil` (banc
 cédula y titular). Mientras esos campos estén vacíos, el paso de pago muestra solo
 "Al recibir". Al completarlos aparece la opción Pago Móvil con el monto en bolívares.
 
+Al pasar un pedido a **listo** o **entregado**, el panel abre el WhatsApp del cliente con el
+aviso ya escrito (el trabajador solo confirma el envío). También hay un botón **Avisar** por pedido.
+
 El panel avisa los **pedidos nuevos** cada 25 segundos: suena, cambia el título de la pestaña
 y, si se activan los avisos del navegador, muestra una notificación del sistema.
 

@@ -29,6 +29,32 @@ function sonar() {
   }
 }
 
+function telefonoWa(tel: string) {
+  let d = tel.replace(/\D/g, '');
+  if (d.startsWith('0')) d = d.slice(1);
+  if (!d.startsWith('58')) d = `58${d}`;
+  return d;
+}
+
+function mensajeEstado(p: Pedido, estado: string) {
+  const nombre = (p.cliente || '').trim().split(' ')[0] || 'hola';
+  const codigo = p.codigo ? ` Tu código es ${p.codigo}.` : '';
+
+  if (estado === 'preparando') {
+    return `Hola ${nombre}, ya estamos preparando tu pedido.${codigo}`;
+  }
+  if (estado === 'listo') {
+    return `Hola ${nombre}, tu pedido está listo.${codigo} Te esperamos en El Rincón de la Moño.`;
+  }
+  if (estado === 'entregado') {
+    return `Hola ${nombre}, ¡gracias por tu pedido! Esperamos que lo disfrutes.`;
+  }
+  if (estado === 'cancelado') {
+    return `Hola ${nombre}, tu pedido fue cancelado. Si fue un error, escribinos.`;
+  }
+  return '';
+}
+
 function avisarNavegador(cantidad: number, cliente: string, total: number) {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   try {
@@ -365,8 +391,29 @@ export default function AdminApp() {
     sonar();
   }
 
+  function avisarCliente(p: Pedido, estado: string) {
+    if (!p.telefono) {
+      setError('Ese pedido no tiene teléfono para avisar.');
+      return;
+    }
+    const texto = mensajeEstado(p, estado);
+    if (!texto) return;
+    window.open(
+      `https://wa.me/${telefonoWa(p.telefono)}?text=${encodeURIComponent(texto)}`,
+      '_blank',
+      'noopener',
+    );
+  }
+
   async function cambiarEstado(id: string, estado: string) {
     if (!supabase) return;
+    const pedido = pedidos.find((p) => p.id === id);
+
+    // al marcar listo o entregado se abre el WhatsApp del cliente con el aviso
+    if (pedido && (estado === 'listo' || estado === 'entregado')) {
+      avisarCliente(pedido, estado);
+    }
+
     setPedidos((prev) => prev.map((p) => (p.id === id ? { ...p, estado } : p)));
     await supabase.from('pedidos').update({ estado }).eq('id', id);
   }
@@ -838,6 +885,11 @@ export default function AdminApp() {
                     >
                       Comprobante
                     </a>
+                  )}
+                  {p.telefono && (
+                    <button className="adm-btn adm-btn--wa" onClick={() => avisarCliente(p, p.estado)}>
+                      Avisar
+                    </button>
                   )}
                   <button className="adm-btn" onClick={() => copiar(p)}>
                     Copiar
