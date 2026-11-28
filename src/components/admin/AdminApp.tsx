@@ -280,7 +280,15 @@ export default function AdminApp() {
       return;
     }
     const { data } = supabase.storage.from('productos').getPublicUrl(path);
-    setEditando({ ...editando, id, imagen_url: `${data.publicUrl}?v=${Date.now()}` });
+    const url = `${data.publicUrl}?v=${Date.now()}`;
+    setEditando({ ...editando, id, imagen_url: url });
+
+    // si el producto ya existe, guardar la URL en la base al toque
+    if (productos.some((x) => x.id === id)) {
+      await supabase.from('productos').update({ imagen_url: url }).eq('id', id);
+      await cargar();
+      setAviso('Foto actualizada');
+    }
     setSubiendo(false);
   }
 

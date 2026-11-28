@@ -28,7 +28,7 @@ const img = producto.imagen
 ---
 
 <div class={`producto ${className}`} style={style}>
-  <div class="producto__media">
+  <div class="producto__media" data-foto-id={producto.id}>
     {
       producto.imagen_url ? (
         <img

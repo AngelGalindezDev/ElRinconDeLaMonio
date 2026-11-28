@@ -54,6 +54,10 @@ No hace falta WhatsApp: el panel lo recibe y desde ahí se cambia el estado.
 La política RLS permite `insert` anónimo pero no `select`: nadie puede leer los pedidos
 desde el navegador, solo el panel autenticado.
 
+Las **fotos** se sincronizan en el navegador: la home pide `id, imagen_url` a Supabase y
+reemplaza la imagen de cada tarjeta sin esperar un rebuild. Al subir una foto en el panel,
+la URL se guarda en la base automáticamente.
+
 ## Panel de administración (`/panel`)
 
 App para el celular. Usa Supabase para base de datos, login y fotos.
