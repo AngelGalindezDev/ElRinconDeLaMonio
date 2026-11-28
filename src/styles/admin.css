@@ -689,3 +689,36 @@ body {
   border: 1px solid var(--line-strong);
   border-radius: 10px;
 }
+
+/* menú del sitio */
+.adm-enlaces {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adm-enlace {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.adm-enlace-foot {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.adm-enlace-foot label:not(.adm-check) {
+  width: 80px;
+}
+
+.adm-enlace-foot .adm-check {
+  padding-bottom: 10px;
+}

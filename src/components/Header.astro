@@ -1,6 +1,9 @@
 ---
 import negocio from '../data/negocio.json';
 import logo from '../assets/logo.svg';
+import { getNavegacion } from '../lib/navegacion';
+
+const enlaces = await getNavegacion();
 ---
 
 <header class="site-header">
@@ -11,9 +14,7 @@ import logo from '../assets/logo.svg';
     </a>
 
     <nav class="nav" aria-label="Secciones">
-      <a href="#carta">La carta</a>
-      <a href="#sobre">Sobre la Moño</a>
-      <a href="#visita">Dónde encontrarnos</a>
+      {enlaces.map((e) => <a href={e.href}>{e.etiqueta}</a>)}
     </nav>
 
     <button class="btn btn--primary" data-open-cart>Pedir</button>
