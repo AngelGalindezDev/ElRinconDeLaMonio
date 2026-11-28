@@ -25,6 +25,9 @@ const PERIODOS: { valor: string; texto: string }[] = [
   { valor: 's2', texto: 'Hace 2 semanas' },
   { valor: 'm1', texto: 'Hace 1 mes' },
   { valor: 'm2', texto: 'Hace 2 meses' },
+  { valor: 'm3', texto: 'Hace 3 meses' },
+  { valor: 'm6', texto: 'Hace 6 meses' },
+  { valor: 'm9', texto: 'Hace 9 meses' },
   ...ANIOS.map((a) => ({ valor: 'y' + a, texto: String(a) })),
   { valor: 'todo', texto: 'Todo' },
 ];
@@ -48,7 +51,18 @@ function rango(p: Periodo): { desde: string; hasta: string } | null {
     const a = Number(p.slice(1));
     return { desde: `${a}-01-01`, hasta: `${a}-12-31` };
   }
-  const dias: Record<string, number> = { d1: 1, d2: 2, d3: 3, s1: 7, s2: 14, m1: 30, m2: 60 };
+  const dias: Record<string, number> = {
+    d1: 1,
+    d2: 2,
+    d3: 3,
+    s1: 7,
+    s2: 14,
+    m1: 30,
+    m2: 60,
+    m3: 120,
+    m6: 240,
+    m9: 365,
+  };
   const atras = dias[p];
   if (!atras) return null;
   const d = new Date(ahora);
@@ -368,7 +382,7 @@ export default function AdminApp() {
     const hay = (min: number, max: number) => dias.some((d) => d >= min && d <= max);
     const anios = new Set(
       pedidos
-        .filter((p) => diasAtras(diaISO(p.created_at)) > 60)
+        .filter((p) => diasAtras(diaISO(p.created_at)) > 365)
         .map((p) => String(new Date(p.created_at).getFullYear())),
     );
     const deltas: Record<string, [number, number]> = {
@@ -379,6 +393,9 @@ export default function AdminApp() {
       s2: [8, 14],
       m1: [15, 30],
       m2: [31, 60],
+      m3: [61, 120],
+      m6: [121, 240],
+      m9: [241, 365],
     };
     return PERIODOS.filter((o) => {
       if (o.valor === 'hoy' || o.valor === 'todo') return true;
