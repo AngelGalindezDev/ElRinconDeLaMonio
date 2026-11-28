@@ -71,13 +71,26 @@ async function optimizarImagen(file: File): Promise<Blob> {
   }
 }
 
-function hora(iso: string) {
-  return new Date(iso).toLocaleString('es-VE', {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+function fechaRelativa(iso: string) {
+  const d = new Date(iso);
+  const ahora = new Date();
+  const dia = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
+  const dias = Math.round((hoy.getTime() - dia.getTime()) / 86400000);
+  const hora = d.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+
+  if (dias <= 0) return `Hoy, ${hora}`;
+  if (dias === 1) return `Ayer, ${hora}`;
+  if (dias < 7) return `Hace ${dias} días, ${hora}`;
+  if (dias < 30) {
+    const s = Math.floor(dias / 7);
+    return `Hace ${s} ${s === 1 ? 'semana' : 'semanas'}`;
+  }
+  if (dias < 365) {
+    const m = Math.floor(dias / 30);
+    return `Hace ${m} ${m === 1 ? 'mes' : 'meses'}`;
+  }
+  return String(d.getFullYear());
 }
 
 function esHoy(iso: string) {
@@ -528,7 +541,7 @@ export default function AdminApp() {
                   <div>
                     <strong>{p.cliente}</strong>
                     <span className="adm-mute">
-                      {hora(p.created_at)}
+                      {fechaRelativa(p.created_at)}
                       {p.origen && p.origen !== 'web' && (
                         <em className={`adm-origen is-${p.origen}`}>{p.origen}</em>
                       )}
