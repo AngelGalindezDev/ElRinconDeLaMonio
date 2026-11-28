@@ -211,9 +211,8 @@ export default function AdminApp() {
   const [nuevo, setNuevo] = useState<PedidoNuevo | null>(null);
   const [subiendo, setSubiendo] = useState(false);
   const [aviso, setAviso] = useState('');
-  const [permiso, setPermiso] = useState<string>(
-    typeof Notification !== 'undefined' ? Notification.permission : 'denied',
-  );
+  const [avisos, setAvisos] = useState(false);
+  const avisosRef = useRef(false);
   const desdeRef = useRef('');
 
   useEffect(() => {
@@ -245,6 +244,25 @@ export default function AdminApp() {
     if (session) void cargar();
   }, [session, cargar]);
 
+  // estado del interruptor de avisos
+  useEffect(() => {
+    let guardado = 'no';
+    try {
+      guardado = localStorage.getItem('rincon_avisos') || 'no';
+    } catch {
+      /* sin almacenamiento */
+    }
+    const permitido =
+      typeof Notification !== 'undefined' && Notification.permission === 'granted';
+    const encendido = guardado === 'si' && permitido;
+    setAvisos(encendido);
+    avisosRef.current = encendido;
+  }, []);
+
+  useEffect(() => {
+    avisosRef.current = avisos;
+  }, [avisos]);
+
   // pedidos nuevos: revisa cada 25 s, suena y avisa
   useEffect(() => {
     if (!session || !supabase) return;
@@ -261,8 +279,10 @@ export default function AdminApp() {
       if (!vivo || !data || data.length === 0) return;
 
       desdeRef.current = (data[data.length - 1] as { created_at: string }).created_at;
-      sonar();
-      avisarNavegador(data.length, String(data[0].cliente), Number(data[0].total) || 0);
+      if (avisosRef.current) {
+        sonar();
+        avisarNavegador(data.length, String(data[0].cliente), Number(data[0].total) || 0);
+      }
       setAviso(data.length === 1 ? '¡Pedido nuevo!' : `¡${data.length} pedidos nuevos!`);
       await cargar();
     };
@@ -304,6 +324,45 @@ export default function AdminApp() {
     });
     if (error) setError('Usuario o contraseña incorrectos.');
     setCargando(false);
+  }
+
+  async function alternarAvisos() {
+    if (avisos) {
+      setAvisos(false);
+      avisosRef.current = false;
+      try {
+        localStorage.setItem('rincon_avisos', 'no');
+      } catch {
+        /* sin almacenamiento */
+      }
+      setAviso('Avisos apagados');
+      return;
+    }
+
+    if (typeof Notification === 'undefined') {
+      setError('Este navegador no permite avisos.');
+      return;
+    }
+
+    const permiso =
+      Notification.permission === 'granted'
+        ? 'granted'
+        : await Notification.requestPermission();
+
+    if (permiso !== 'granted') {
+      setError('El navegador bloqueó los avisos. Habilitalos en los permisos del sitio.');
+      return;
+    }
+
+    setAvisos(true);
+    avisosRef.current = true;
+    try {
+      localStorage.setItem('rincon_avisos', 'si');
+    } catch {
+      /* sin almacenamiento */
+    }
+    setAviso('Avisos encendidos');
+    sonar();
   }
 
   async function cambiarEstado(id: string, estado: string) {
@@ -622,16 +681,29 @@ export default function AdminApp() {
             Cuentas
           </button>
         </nav>
-        {permiso === 'default' && (
-          <button
-            className="adm-tab adm-tab--avisos"
-            onClick={() => {
-              void Notification.requestPermission().then((r) => setPermiso(r));
-            }}
+        <button
+          type="button"
+          className={avisos ? 'adm-avisos is-on' : 'adm-avisos'}
+          onClick={() => void alternarAvisos()}
+          aria-pressed={avisos}
+          title={avisos ? 'Avisos encendidos' : 'Avisos apagados'}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-            Activar avisos
-          </button>
-        )}
+            <path d="M18 8a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7" />
+            <path d="M10.3 19a2 2 0 0 0 3.4 0" />
+          </svg>
+          <span>Avisos</span>
+        </button>
         <button className="adm-tab" onClick={() => supabase?.auth.signOut()}>
           Salir
         </button>

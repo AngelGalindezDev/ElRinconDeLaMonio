@@ -125,8 +125,9 @@ body {
   top: 0;
   z-index: 5;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 12px 4px;
   background: color-mix(in srgb, var(--paper) 92%, transparent);
   backdrop-filter: blur(8px);
@@ -143,6 +144,16 @@ body {
   display: flex;
   gap: 6px;
   margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.adm-head nav::-webkit-scrollbar {
+  display: none;
+}
+
+.adm-head nav .adm-tab {
+  flex: none;
 }
 
 .adm-tab {
@@ -888,8 +899,56 @@ body {
   padding: 1px 5px;
 }
 
-/* botón de permisos del navegador */
-.adm-tab--avisos {
-  color: var(--accent-strong);
-  font-weight: 700;
+/* interruptor de avisos: apagado / encendido */
+.adm-avisos {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+
+.adm-avisos:hover {
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
+
+.adm-avisos.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.adm-avisos.is-on svg {
+  color: var(--gold);
+}
+
+@media (max-width: 560px) {
+  .adm-avisos span {
+    display: none;
+  }
+  .adm-avisos {
+    padding: 7px;
+  }
+}
+
+/* en pantallas chicas: marca y salir arriba, pestañas en su propia fila */
+@media (max-width: 640px) {
+  .adm-head strong {
+    margin-right: auto;
+  }
+
+  .adm-head nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
 }
