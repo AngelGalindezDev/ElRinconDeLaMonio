@@ -13,53 +13,40 @@ const diaISO = (iso: string) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-const PERIODOS = [
-  ['hoy', 'Hoy'],
-  ['ayer', 'Ayer'],
-  ['2d', '2 días'],
-  ['semana', 'Semana'],
-  ['mes', 'Mes'],
-  ['todo', 'Todo'],
-] as const;
+const anioActual = new Date().getFullYear();
+const ANIOS = [anioActual, anioActual - 1, anioActual - 2];
 
-type Periodo = (typeof PERIODOS)[number][0];
+const PERIODOS: { valor: string; texto: string }[] = [
+  { valor: 'hoy', texto: 'Hoy' },
+  { valor: 'd1', texto: 'Hace 1 día' },
+  { valor: 'd2', texto: 'Hace 2 días' },
+  { valor: 'd3', texto: 'Hace 3 días' },
+  { valor: 's1', texto: 'Hace 1 semana' },
+  { valor: 's2', texto: 'Hace 2 semanas' },
+  { valor: 'm1', texto: 'Hace 1 mes' },
+  { valor: 'm2', texto: 'Hace 2 meses' },
+  ...ANIOS.map((a) => ({ valor: 'y' + a, texto: String(a) })),
+  { valor: 'todo', texto: 'Todo' },
+];
+
+type Periodo = string;
 
 function rango(p: Periodo): { desde: string; hasta: string } | null {
-  if (p === 'todo') return null;
   const ahora = new Date();
-  const hasta = diaISO(ahora.toISOString());
-  if (p === 'hoy') return { desde: hasta, hasta };
+  const hoy = diaISO(ahora.toISOString());
+  if (p === 'todo') return null;
+  if (p === 'hoy') return { desde: hoy, hasta: hoy };
+  if (p.startsWith('y')) {
+    const a = Number(p.slice(1));
+    return { desde: `${a}-01-01`, hasta: `${a}-12-31` };
+  }
+  const dias: Record<string, number> = { d1: 1, d2: 2, d3: 3, s1: 7, s2: 14, m1: 30, m2: 60 };
+  const atras = dias[p];
+  if (!atras) return null;
   const d = new Date(ahora);
-  if (p === 'ayer') {
-    d.setDate(d.getDate() - 1);
-    const a = diaISO(d.toISOString());
-    return { desde: a, hasta: a };
-  }
-  if (p === '2d') {
-    d.setDate(d.getDate() - 1);
-    return { desde: diaISO(d.toISOString()), hasta };
-  }
-  if (p === 'semana') {
-    d.setDate(d.getDate() - 6);
-    return { desde: diaISO(d.toISOString()), hasta };
-  }
-  const m = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
-  return { desde: diaISO(m.toISOString()), hasta };
+  d.setDate(d.getDate() - atras);
+  return { desde: diaISO(d.toISOString()), hasta: hoy };
 }
-const PAGOS = ['Efectivo', 'Pago móvil', 'Transferencia', 'Zelle', 'Por cobrar'];
-
-const VACIO: Producto = {
-  id: '',
-  nombre: '',
-  categoria: 'Combos',
-  precio: '',
-  precio_antes: '',
-  descripcion: '',
-  imagen_url: null,
-  destacado: false,
-  orden: 99,
-  activo: true,
-};
 
 const MAX_W = 1200;
 const MAX_H = 1500;
@@ -512,15 +499,18 @@ export default function AdminApp() {
           </div>
 
           <div className="adm-filtros">
-            {PERIODOS.map(([valor, texto]) => (
-              <button
-                key={valor}
-                className={periodo === valor ? 'adm-chip is-on' : 'adm-chip'}
-                onClick={() => setPeriodo(valor)}
-              >
-                {texto}
-              </button>
-            ))}
+            <select
+              className="adm-periodo"
+              value={periodo}
+              onChange={(e) => setPeriodo(e.target.value)}
+              aria-label="Período"
+            >
+              {PERIODOS.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  {o.texto}
+                </option>
+              ))}
+            </select>
             <button
               className="adm-btn adm-btn--primary adm-nuevo"
               onClick={() => setNuevo({ ...NUEVO_VACIO })}
@@ -671,15 +661,18 @@ export default function AdminApp() {
           </div>
 
           <div className="adm-filtros">
-            {PERIODOS.map(([valor, texto]) => (
-              <button
-                key={valor}
-                className={periodo === valor ? 'adm-chip is-on' : 'adm-chip'}
-                onClick={() => setPeriodo(valor)}
-              >
-                {texto}
-              </button>
-            ))}
+            <select
+              className="adm-periodo"
+              value={periodo}
+              onChange={(e) => setPeriodo(e.target.value)}
+              aria-label="Período"
+            >
+              {PERIODOS.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  {o.texto}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="adm-resumen adm-resumen--3">
