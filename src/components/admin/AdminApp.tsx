@@ -587,17 +587,21 @@ export default function AdminApp() {
                 </div>
 
                 <div className="adm-estados">
-                  {ESTADOS.map((e) => (
-                    <button
-                      key={e}
-                      className={p.estado === e ? 'adm-chip is-on' : 'adm-chip'}
-                      onClick={() => cambiarEstado(p.id, e)}
+                  <label className="adm-estado-sel">
+                    Estado
+                    <select
+                      value={p.estado}
+                      onChange={(e) => cambiarEstado(p.id, e.target.value)}
                     >
-                      {e}
-                    </button>
-                  ))}
-                  <button className="adm-chip adm-chip--del" onClick={() => borrarPedido(p.id)}>
-                    borrar
+                      {ESTADOS.map((e) => (
+                        <option key={e} value={e}>
+                          {e}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button className="adm-btn adm-btn--del" onClick={() => borrarPedido(p.id)}>
+                    Borrar
                   </button>
                 </div>
               </li>
