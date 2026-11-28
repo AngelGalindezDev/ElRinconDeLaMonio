@@ -195,3 +195,10 @@ Los redirects `/home → /` y `/admin → /panel` están en `public/_redirects`.
 - **Sobre la Moño:** `configuracion.sobre_texto` y `sobre_foto_url`, editables desde Menú.
 - **Estado del horario:** debajo del título, "Abrimos en…" / "Cerramos en…", calculado con la
   configuración y actualizado cada 30 segundos.
+
+
+## Hora de Venezuela
+
+Todas las fechas y horarios se calculan en `America/Caracas` (`src/lib/tiempo.ts`), sin importar
+la zona horaria del visitante o del servidor: la cuenta regresiva del hero, el estado del
+carrito, el filtro "Hoy" de pedidos y las fechas relativas.

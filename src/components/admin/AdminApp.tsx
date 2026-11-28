@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { supabase, setRecordar, type Gasto, type ItemPedido, type Pedido, type Producto } from '../../lib/supabase';
 import { DIAS, type DiaHorario } from '../../lib/config';
+import { diasEntre, fechaCaracas, sumarDias } from '../../lib/tiempo';
 
 const ESTADOS = ['nuevo', 'preparando', 'listo', 'entregado', 'cancelado'];
 
@@ -68,17 +69,12 @@ function avisarNavegador(cantidad: number, cliente: string, total: number) {
   }
 }
 
-const hoyISO = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+// todas las fechas del panel se manejan en hora de Venezuela
+const hoyISO = () => fechaCaracas();
 
-const diaISO = (iso: string) => {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
+const diaISO = (iso: string) => fechaCaracas(new Date(iso));
 
-const anioActual = new Date().getFullYear();
+const anioActual = Number(fechaCaracas().slice(0, 4));
 const ANIOS = [anioActual, anioActual - 1, anioActual - 2];
 
 const PERIODOS: { valor: string; texto: string }[] = [
@@ -100,16 +96,11 @@ const PERIODOS: { valor: string; texto: string }[] = [
 type Periodo = string;
 
 function diasAtras(dia: string) {
-  const [y, m, d] = dia.split('-').map(Number);
-  const fecha = new Date(y, m - 1, d);
-  const ahora = new Date();
-  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
-  return Math.round((hoy.getTime() - fecha.getTime()) / 86400000);
+  return diasEntre(dia, fechaCaracas());
 }
 
 function rango(p: Periodo): { desde: string; hasta: string } | null {
-  const ahora = new Date();
-  const hoy = diaISO(ahora.toISOString());
+  const hoy = fechaCaracas();
   if (p === 'todo') return null;
   if (p === 'hoy') return { desde: hoy, hasta: hoy };
   if (p.startsWith('y')) {
@@ -130,9 +121,7 @@ function rango(p: Periodo): { desde: string; hasta: string } | null {
   };
   const atras = dias[p];
   if (!atras) return null;
-  const d = new Date(ahora);
-  d.setDate(d.getDate() - atras);
-  return { desde: diaISO(d.toISOString()), hasta: hoy };
+  return { desde: sumarDias(hoy, -atras), hasta: hoy };
 }
 
 const MAX_W = 1200;
@@ -159,11 +148,7 @@ async function optimizarImagen(file: File): Promise<Blob> {
 }
 
 function fechaRelativa(iso: string) {
-  const d = new Date(iso);
-  const ahora = new Date();
-  const dia = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
-  const dias = Math.round((hoy.getTime() - dia.getTime()) / 86400000);
+  const dias = diasEntre(diaISO(iso), fechaCaracas());
 
   if (dias <= 0) return 'Hoy';
   if (dias === 1) return 'Ayer';

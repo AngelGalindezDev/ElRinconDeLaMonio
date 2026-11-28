@@ -1,3 +1,5 @@
+import { diaSemanaISO, fechaCaracas, partesCaracas, sumarDias } from './tiempo';
+
 export type DiaHorario = { dia: number; desde: string; hasta: string };
 
 export type Config = {
@@ -74,14 +76,12 @@ function minutosDe(hhmm: string) {
 
 /** Próximo día con horario a partir de mañana (o de hoy si todavía no abrió). */
 function proxima(cfg: Config, ahora: Date, incluirHoy: boolean) {
+  const hoy = fechaCaracas(ahora);
   for (let salto = incluirHoy ? 0 : 1; salto <= 8; salto++) {
-    const fecha = new Date(ahora);
-    fecha.setDate(fecha.getDate() + salto);
-    const dia = fecha.getDay();
+    const dia = diaSemanaISO(sumarDias(hoy, salto));
     const horario = cfg.dias.find((d) => Number(d.dia) === dia);
     if (!horario) continue;
-    const cuando =
-      salto === 0 ? 'hoy' : salto === 1 ? 'mañana' : `el ${DIAS[dia]}`;
+    const cuando = salto === 0 ? 'hoy' : salto === 1 ? 'mañana' : `el ${DIAS[dia]}`;
     return `${cuando} a las ${hora12(horario.desde)}`;
   }
   return '';
@@ -94,9 +94,8 @@ export function estadoHorario(cfg: Config, ahora = new Date()) {
     return { abierto: false, mensaje: 'Hoy no estamos tomando pedidos.' };
   }
 
-  const dia = ahora.getDay();
+  const { dia, minutos } = partesCaracas(ahora);
   const horario = cfg.dias.find((d) => Number(d.dia) === dia);
-  const minutos = ahora.getHours() * 60 + ahora.getMinutes();
 
   if (!horario) {
     const cuando = proxima(cfg, ahora, false);
@@ -128,48 +127,6 @@ export function estadoHorario(cfg: Config, ahora = new Date()) {
   return { abierto: true, mensaje: '' };
 }
 
-function fmtMinutos(min: number) {
-  if (min <= 0) return 'menos de 1 min';
-  const dias = Math.floor(min / 1440);
-  if (dias >= 1) return `${dias} ${dias === 1 ? 'día' : 'días'}`;
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  if (h > 0) return `${h} h${m ? ` ${m} min` : ''}`;
-  return `${m} min`;
-}
-
-/** Cuenta regresiva para el hero: "Cerramos en 1 h 20 min" / "Abrimos en 45 min". */
-export function cuentaRegresiva(cfg: Config, ahora = new Date()) {
-  if (cfg.forzar_abierto) return { abierto: true, texto: 'Abierto ahora' };
-  if (!cfg.abierto) return { abierto: false, texto: 'Pedidos pausados por ahora' };
-
-  const dia = ahora.getDay();
-  const horario = cfg.dias.find((d) => Number(d.dia) === dia);
-  const min = ahora.getHours() * 60 + ahora.getMinutes();
-
-  if (!horario) {
-    const cuando = proxima(cfg, ahora, false);
-    return { abierto: false, texto: cuando ? `Hoy cerrado · abrimos ${cuando}` : 'Hoy cerrado' };
-  }
-
-  const abre = minutosDe(horario.desde);
-  const cierra = minutosDe(horario.hasta);
-  const limite = cierra - Math.max(0, cfg.margen_minutos);
-
-  if (min < abre) {
-    return { abierto: false, texto: `Abrimos en ${fmtMinutos(abre - min)}` };
-  }
-  if (min < limite) {
-    return { abierto: true, texto: `Cerramos en ${fmtMinutos(limite - min)}` };
-  }
-
-  const cuando = proxima(cfg, ahora, false);
-  return {
-    abierto: false,
-    texto: cuando ? `Ya cerramos · abrimos ${cuando}` : 'Ya cerramos por hoy',
-  };
-}
-
 /** Próximo cambio de estado con la hora exacta, para la cuenta regresiva. */
 export function proximoCambio(cfg: Config, ahora = new Date()) {
   if (cfg.forzar_abierto) {
@@ -179,16 +136,12 @@ export function proximoCambio(cfg: Config, ahora = new Date()) {
     return { abierto: false, objetivo: null as Date | null, etiqueta: 'Pedidos pausados' };
   }
 
-  const aFecha = (base: Date, hhmm: string) => {
-    const [h, m] = String(hhmm).split(':').map(Number);
-    const f = new Date(base);
-    f.setHours(h || 0, m || 0, 0, 0);
-    return f;
-  };
+  // todo se calcula en hora de Venezuela, sin importar dónde esté el visitante
+  const { dia, minutos: min } = partesCaracas(ahora);
+  const objetivo = (minutosObjetivo: number, salto: number) =>
+    new Date(ahora.getTime() + (salto * 1440 + minutosObjetivo - min) * 60000);
 
-  const dia = ahora.getDay();
   const horario = cfg.dias.find((d) => Number(d.dia) === dia);
-  const min = ahora.getHours() * 60 + ahora.getMinutes();
 
   if (horario) {
     const abre = minutosDe(horario.desde);
@@ -196,22 +149,24 @@ export function proximoCambio(cfg: Config, ahora = new Date()) {
     const limite = cierra - Math.max(0, cfg.margen_minutos);
 
     if (min < abre) {
-      return { abierto: false, objetivo: aFecha(ahora, horario.desde), etiqueta: 'Abrimos en' };
+      return { abierto: false, objetivo: objetivo(abre, 0), etiqueta: 'Abrimos en' };
     }
     if (min < limite) {
-      const cierre = new Date(ahora);
-      cierre.setHours(0, 0, 0, 0);
-      cierre.setMinutes(limite);
-      return { abierto: true, objetivo: cierre, etiqueta: 'Cerramos en' };
+      return { abierto: true, objetivo: objetivo(limite, 0), etiqueta: 'Cerramos en' };
     }
   }
 
+  const hoy = fechaCaracas(ahora);
   for (let salto = 1; salto <= 8; salto++) {
-    const f = new Date(ahora);
-    f.setDate(f.getDate() + salto);
-    const h = cfg.dias.find((d) => Number(d.dia) === f.getDay());
+    const diaSiguiente = diaSemanaISO(sumarDias(hoy, salto));
+    const h = cfg.dias.find((d) => Number(d.dia) === diaSiguiente);
     if (!h) continue;
-    return { abierto: false, objetivo: aFecha(f, h.desde), etiqueta: 'Abrimos en' };
+    const [hh, mm] = String(h.desde).split(':').map(Number);
+    return {
+      abierto: false,
+      objetivo: objetivo((hh || 0) * 60 + (mm || 0), salto),
+      etiqueta: 'Abrimos en',
+    };
   }
 
   return { abierto: false, objetivo: null as Date | null, etiqueta: 'Cerrado' };
