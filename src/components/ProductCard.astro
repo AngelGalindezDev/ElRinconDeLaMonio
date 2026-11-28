@@ -28,7 +28,12 @@ const img = producto.imagen
   : undefined;
 ---
 
-<div class={`producto ${className}`} style={style}>
+<div
+  class={`producto ${className}`}
+  style={style}
+  data-producto-id={producto.id}
+  data-precio={producto.precio}
+>
   <div class="producto__media" data-foto-id={producto.id}>
     {producto.precio_antes && <span class="producto__tag">Oferta</span>}
     {

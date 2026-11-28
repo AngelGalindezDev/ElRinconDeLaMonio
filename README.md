@@ -54,9 +54,15 @@ No hace falta WhatsApp: el panel lo recibe y desde ahí se cambia el estado.
 La política RLS permite `insert` anónimo pero no `select`: nadie puede leer los pedidos
 desde el navegador, solo el panel autenticado.
 
-Las **fotos** se sincronizan en el navegador: la home pide `id, imagen_url` a Supabase y
-reemplaza la imagen de cada tarjeta sin esperar un rebuild. Al subir una foto en el panel,
-la URL se guarda en la base automáticamente.
+La **carta completa se sincroniza en el navegador**: la home pide los productos a Supabase
+al cargar y actualiza precios, ofertas, fotos, nombres y visibilidad sin esperar un rebuild.
+Los productos nuevos aparecen y los ocultos desaparecen. El carrito usa la misma lista.
+
+Cada pedido web recibe un **código de 6 letras** (`/pedido?c=ABC123`) para consultar el
+estado durante 12 horas, sin exponer la tabla de pedidos (función `estado_pedido`).
+
+El panel avisa los **pedidos nuevos** cada 25 segundos: suena, cambia el título de la pestaña
+y, si se activan los avisos del navegador, muestra una notificación del sistema.
 
 ## Panel de administración (`/panel`)
 

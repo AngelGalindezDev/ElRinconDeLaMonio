@@ -1,7 +1,45 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { supabase, setRecordar, type Gasto, type ItemPedido, type Pedido, type Producto } from '../../lib/supabase';
 
 const ESTADOS = ['nuevo', 'preparando', 'listo', 'entregado', 'cancelado'];
+
+/** Pitido corto con el sintetizador del navegador (sin archivos de audio). */
+function sonar() {
+  try {
+    const Ctx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new Ctx();
+    const t0 = ctx.currentTime;
+    [880, 1320].forEach((f, i) => {
+      const osc = ctx.createOscillator();
+      const gan = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      gan.gain.setValueAtTime(0.0001, t0 + i * 0.18);
+      gan.gain.exponentialRampToValueAtTime(0.28, t0 + i * 0.18 + 0.02);
+      gan.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.18 + 0.16);
+      osc.connect(gan).connect(ctx.destination);
+      osc.start(t0 + i * 0.18);
+      osc.stop(t0 + i * 0.18 + 0.2);
+    });
+    setTimeout(() => void ctx.close(), 900);
+  } catch {
+    /* si el navegador bloquea el audio, seguimos */
+  }
+}
+
+function avisarNavegador(cantidad: number, cliente: string, total: number) {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  try {
+    new Notification(cantidad === 1 ? 'Pedido nuevo' : `${cantidad} pedidos nuevos`, {
+      body: `${cliente} · $${total}`,
+      tag: 'pedido-nuevo',
+    });
+  } catch {
+    /* algunos navegadores no dejan notificar */
+  }
+}
 
 const hoyISO = () => {
   const d = new Date();
@@ -173,6 +211,10 @@ export default function AdminApp() {
   const [nuevo, setNuevo] = useState<PedidoNuevo | null>(null);
   const [subiendo, setSubiendo] = useState(false);
   const [aviso, setAviso] = useState('');
+  const [permiso, setPermiso] = useState<string>(
+    typeof Notification !== 'undefined' ? Notification.permission : 'denied',
+  );
+  const desdeRef = useRef('');
 
   useEffect(() => {
     if (!supabase) {
@@ -202,6 +244,44 @@ export default function AdminApp() {
   useEffect(() => {
     if (session) void cargar();
   }, [session, cargar]);
+
+  // pedidos nuevos: revisa cada 25 s, suena y avisa
+  useEffect(() => {
+    if (!session || !supabase) return;
+    let vivo = true;
+    // arranca un minuto atrás para no avisar de pedidos viejos
+    desdeRef.current = new Date(Date.now() - 60000).toISOString();
+
+    const revisar = async () => {
+      const { data } = await supabase!
+        .from('pedidos')
+        .select('id,cliente,total,created_at')
+        .gt('created_at', desdeRef.current)
+        .order('created_at', { ascending: true });
+      if (!vivo || !data || data.length === 0) return;
+
+      desdeRef.current = (data[data.length - 1] as { created_at: string }).created_at;
+      sonar();
+      avisarNavegador(data.length, String(data[0].cliente), Number(data[0].total) || 0);
+      setAviso(data.length === 1 ? '¡Pedido nuevo!' : `¡${data.length} pedidos nuevos!`);
+      await cargar();
+    };
+
+    const timer = setInterval(() => void revisar(), 25000);
+    return () => {
+      vivo = false;
+      clearInterval(timer);
+    };
+  }, [session, cargar]);
+
+  // el título de la pestaña muestra los pendientes
+  useEffect(() => {
+    const pendientes = pedidos.filter((p) => p.estado === 'nuevo').length;
+    document.title =
+      pendientes > 0
+        ? `(${pendientes}) Panel · El Rincón de la Moño`
+        : 'Panel · El Rincón de la Moño';
+  }, [pedidos]);
 
   useEffect(() => {
     if (!aviso) return;
@@ -245,6 +325,7 @@ export default function AdminApp() {
       p.total != null ? `Total: $${p.total}` : '',
       p.pago ? `Pago: ${p.pago}` : '',
       p.nota ? `Nota: ${p.nota}` : '',
+      p.codigo ? `Código: ${p.codigo}` : '',
     ]
       .filter(Boolean)
       .join('\n');
@@ -541,6 +622,16 @@ export default function AdminApp() {
             Cuentas
           </button>
         </nav>
+        {permiso === 'default' && (
+          <button
+            className="adm-tab adm-tab--avisos"
+            onClick={() => {
+              void Notification.requestPermission().then((r) => setPermiso(r));
+            }}
+          >
+            Activar avisos
+          </button>
+        )}
         <button className="adm-tab" onClick={() => supabase?.auth.signOut()}>
           Salir
         </button>
@@ -595,6 +686,7 @@ export default function AdminApp() {
                     <strong>{p.cliente}</strong>
                     <span className="adm-mute">
                       {fechaRelativa(p.created_at)}
+                      {p.codigo && <em className="adm-codigo">{p.codigo}</em>}
                       {p.origen && p.origen !== 'web' && (
                         <em className={`adm-origen is-${p.origen}`}>{p.origen}</em>
                       )}

@@ -46,7 +46,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
           <div class="hero__meta">
             <span>Pedidos online</span>
             <span>Retiro en {negocio.ciudad}</span>
-            <span>Delivery a coordinar</span>
+            <span>Delivery gratis en Mijagüito</span>
           </div>
         </div>
 
@@ -74,7 +74,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
           <a class="btn btn--ghost" href="#carta">Ver todo</a>
         </div>
 
-        <div class="grid grid--3">
+        <div class="grid grid--3" data-grid="destacados">
           {destacados.map((p, i) => <ProductCard producto={p} class="reveal" style={`--d:${i * 70}ms`} />)}
         </div>
       </div>
@@ -93,7 +93,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
           </div>
         </div>
 
-        <div class="grid">
+        <div class="grid" data-grid="carta">
           {productos.map((p, i) => <ProductCard producto={p} class="reveal" style={`--d:${(i % 4) * 60}ms`} />)}
         </div>
       </div>
@@ -171,7 +171,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
             <span class="eyebrow">El rincón</span>
             <h3>{negocio.ciudad}</h3>
             <p>{negocio.direccion}</p>
-            <p>Retiro en el local o delivery a coordinar.</p>
+            <p>Retiro en el local o delivery gratis en todo Mijagüito.</p>
             <div style="margin-top:14px">
               <a class="btn btn--ghost" href={negocio.mapaLink} target="_blank" rel="noopener">
                 Abrir en Google Maps
@@ -193,3 +193,8 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
 
 
 </Layout>
+
+<script>
+  import { iniciarMenu } from '../scripts/menu-vivo';
+  iniciarMenu();
+</script>

@@ -873,3 +873,23 @@ body {
   padding: 9px 10px;
   width: 100%;
 }
+
+/* código de seguimiento */
+.adm-codigo {
+  display: inline-block;
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+/* botón de permisos del navegador */
+.adm-tab--avisos {
+  color: var(--accent-strong);
+  font-weight: 700;
+}

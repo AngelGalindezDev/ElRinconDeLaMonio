@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { traerProductos } from '../lib/productosCliente';
 
 type Prod = { id: string; nombre: string; precio: string };
 type Linea = { nombre: string; precio: string; cantidad: number };
 
 type Datos = { nombre: string; telefono: string; nota: string };
-type Enviado = { lineas: Linea[]; total: number; nombre: string; telefono: string; nota: string };
+type Enviado = {
+  lineas: Linea[];
+  total: number;
+  nombre: string;
+  telefono: string;
+  nota: string;
+  codigo: string;
+};
 
 const CLAVE = 'rincon_pedido';
 
@@ -14,6 +22,17 @@ function precioNum(p: string) {
   if (s.includes(',') && !s.includes('.')) s = s.replace(',', '.');
   else s = s.replace(/,/g, '');
   return Number(s) || 0;
+}
+
+function nuevoCodigo() {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let c = '';
+  for (let i = 0; i < 6; i++) c += abc[Math.floor(Math.random() * abc.length)];
+  return c;
+}
+
+function bs(n: number) {
+  return n.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function leerDatos(): Datos {
@@ -68,6 +87,10 @@ function mensajePedido(e: Enviado) {
     partes.push('', `Mi teléfono: *${e.telefono.trim()}*`);
   }
 
+  if (e.codigo) {
+    partes.push('', `Código del pedido: *${e.codigo}*`);
+  }
+
   return partes.join('\n');
 }
 
@@ -78,6 +101,8 @@ export default function Carrito({
   productos: Prod[];
   whatsapp: string;
 }) {
+  const [catalogo, setCatalogo] = useState<Prod[]>(productos);
+  const [tasa, setTasa] = useState<number | null>(null);
   const [lineas, setLineas] = useState<Linea[]>([]);
   const [abierto, setAbierto] = useState(false);
   const [nombre, setNombre] = useState('');
@@ -90,6 +115,39 @@ export default function Carrito({
 
   const total = lineas.reduce((s, l) => s + precioNum(l.precio) * l.cantidad, 0);
   const cantidad = lineas.reduce((s, l) => s + l.cantidad, 0);
+
+  // la carta puede cambiar sin recargar: el menú vivo avisa por evento
+  useEffect(() => {
+    const poner = (lista: unknown) => {
+      if (!Array.isArray(lista)) return;
+      setCatalogo(
+        lista.map((p) => ({
+          id: String(p.id),
+          nombre: String(p.nombre),
+          precio: String(p.precio),
+        })),
+      );
+    };
+    const onMenu = (e: Event) => poner((e as CustomEvent).detail);
+    window.addEventListener('menu-actualizado', onMenu);
+    void traerProductos().then((l) => l && poner(l));
+    return () => window.removeEventListener('menu-actualizado', onMenu);
+  }, []);
+
+  // tasa del dólar para mostrar el total en bolívares
+  useEffect(() => {
+    let vivo = true;
+    fetch('https://ve.dolarapi.com/v1/dolares/oficial')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        const n = Number(d?.promedio);
+        if (vivo && n > 0) setTasa(n);
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
 
   // recuperar nombre, teléfono y nota de la visita anterior
   useEffect(() => {
@@ -169,6 +227,7 @@ export default function Carrito({
     }
     setEnviando(true);
     setError('');
+    const codigo = nuevoCodigo();
     const { error } = await supabase.from('pedidos').insert({
       cliente: nombre.trim(),
       telefono: telefono.trim(),
@@ -181,6 +240,7 @@ export default function Carrito({
       nota: nota.trim() || null,
       estado: 'nuevo',
       origen: 'web',
+      codigo,
     });
     setEnviando(false);
     if (error) {
@@ -194,6 +254,7 @@ export default function Carrito({
       nombre: nombre.trim(),
       telefono: telefono.trim(),
       nota,
+      codigo,
     });
     setOk(true);
     setLineas([]);
@@ -255,6 +316,10 @@ export default function Carrito({
                     )}
                 </div>
 
+                <p className="cart-codigo">
+                  Código <strong>{enviado.codigo}</strong> · podés seguir el estado por 12 horas
+                </p>
+
                 <div className="cart-ok__actions">
                   <a
                     className="btn btn--primary"
@@ -264,6 +329,9 @@ export default function Carrito({
                   >
                     Enviar por WhatsApp
                   </a>
+                  <a className="btn btn--ghost" href={`/pedido?c=${enviado.codigo}`}>
+                    Ver estado
+                  </a>
                   <button className="btn btn--ghost" onClick={() => setAbierto(false)}>
                     Cerrar
                   </button>
@@ -272,7 +340,7 @@ export default function Carrito({
             ) : (
               <>
                 <div className="cart-lines">
-                  {productos.map((p) => {
+                  {catalogo.map((p) => {
                     const l = lineas.find((x) => x.nombre === p.nombre);
                     const n = l?.cantidad || 0;
                     return (
@@ -335,6 +403,9 @@ export default function Carrito({
                 <div className="cart-foot">
                   <span className="cart-total">
                     Total <strong>${total}</strong>
+                    {tasa && total > 0 && (
+                      <small className="cart-bs">≈ Bs {bs(total * tasa)}</small>
+                    )}
                   </span>
                   <button
                     className="btn btn--primary"
@@ -344,7 +415,9 @@ export default function Carrito({
                     {enviando ? 'Enviando…' : 'Confirmar pedido'}
                   </button>
                 </div>
-                <p className="cart-hint">Pagás al recibir. Te contactamos para coordinar.</p>
+                <p className="cart-hint">
+                  Pagás al recibir. Delivery gratis en todo Mijagüito.
+                </p>
               </>
             )}
           </div>

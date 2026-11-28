@@ -1136,3 +1136,126 @@ section[id] {
   color: var(--ink-soft);
   font-weight: 400;
 }
+
+.cart-bs {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.cart-codigo {
+  margin-top: 14px;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.cart-codigo strong {
+  font-family: var(--font-sans);
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+
+/* ---------- seguimiento del pedido ---------- */
+
+.seguimiento {
+  padding-block: 96px 72px;
+}
+
+.seg-card {
+  max-width: 520px;
+  margin-inline: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 26px 24px;
+}
+
+.seg-busca {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.seg-busca input {
+  flex: 1;
+  font: inherit;
+  font-size: 1.05rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 11px 14px;
+  width: 0;
+}
+
+.seg-pasos {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.seg-paso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.seg-paso__punto {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  color: transparent;
+  flex: none;
+}
+
+.seg-paso.is-hecho {
+  color: var(--ink);
+}
+
+.seg-paso.is-hecho .seg-paso__punto {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+
+.seg-paso.is-actual {
+  font-weight: 700;
+}
+
+.seg-paso.is-actual .seg-paso__punto {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.seg-datos {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+.seg-datos strong {
+  color: var(--ink);
+}
+
+.seg-error {
+  margin-top: 16px;
+  font-size: 0.86rem;
+  color: var(--accent-strong);
+}

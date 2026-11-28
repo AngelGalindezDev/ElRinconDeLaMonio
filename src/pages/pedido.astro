@@ -1,0 +1,231 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import negocio from '../data/negocio.json';
+
+const whatsapp = `https://wa.me/${negocio.whatsapp}`;
+---
+
+<Layout
+  title="Estado del pedido · El Rincón de la Moño"
+  description="Consultá el estado de tu pedido con el código que te dimos."
+>
+  <Header />
+
+  <main class="seguimiento">
+    <div class="wrap">
+      <div class="seg-card">
+        <span class="eyebrow">Seguimiento</span>
+        <h1 class="section__title" style="font-size:1.9rem;margin-top:8px">¿Cómo va tu pedido?</h1>
+        <p style="margin-top:10px;font-size:.9rem;color:var(--ink-soft)">
+          Poné el código de 6 letras que te dimos al confirmar. Sirve por 12 horas.
+        </p>
+
+        <form class="seg-busca" id="seg-form">
+          <input
+            id="seg-codigo"
+            name="c"
+            maxlength="6"
+            placeholder="ABC123"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Código del pedido"
+            required
+          />
+          <button class="btn btn--primary" type="submit">Buscar</button>
+        </form>
+
+        <p class="seg-error" id="seg-error" hidden></p>
+
+        <div id="seg-resultado" hidden>
+          <ol class="seg-pasos" id="seg-pasos"></ol>
+          <div class="seg-datos" id="seg-datos"></div>
+          <div class="cart-ok__actions" style="justify-content:flex-start">
+            <a class="btn btn--ghost" id="seg-wa" href={whatsapp} target="_blank" rel="noopener">
+              Escribir por WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<script>
+  import negocio from '../data/negocio.json';
+
+  const SB_URL = import.meta.env.PUBLIC_SUPABASE_URL;
+  const SB_KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+
+  const PASOS: [string, string][] = [
+    ['nuevo', 'Pedido recibido'],
+    ['preparando', 'En preparación'],
+    ['listo', 'Listo'],
+    ['entregado', 'Entregado'],
+  ];
+
+  const form = document.getElementById('seg-form') as HTMLFormElement | null;
+  const input = document.getElementById('seg-codigo') as HTMLInputElement | null;
+  const error = document.getElementById('seg-error');
+  const resultado = document.getElementById('seg-resultado');
+  const pasos = document.getElementById('seg-pasos');
+  const datos = document.getElementById('seg-datos');
+  const botonWa = document.getElementById('seg-wa') as HTMLAnchorElement | null;
+
+  type Pedido = {
+    codigo: string;
+    cliente: string;
+    estado: string;
+    total: number;
+    items: { nombre: string; precio: string; cantidad: number }[];
+    nota: string | null;
+    created_at: string;
+    actualizado_at: string | null;
+  };
+
+  function mostrarError(t: string) {
+    if (!error) return;
+    error.textContent = t;
+    error.hidden = false;
+  }
+
+  function limpiar() {
+    if (error) error.hidden = true;
+    if (resultado) resultado.hidden = true;
+  }
+
+  async function tasaBs() {
+    try {
+      const r = await fetch('https://ve.dolarapi.com/v1/dolares/oficial', {
+        signal: AbortSignal.timeout(4000),
+      });
+      const d = await r.json();
+      const n = Number(d?.promedio);
+      return n > 0 ? n : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function buscar(codigo: string) {
+    limpiar();
+    if (!SB_URL || !SB_KEY) {
+      mostrarError('No se pudo conectar. Escribinos por WhatsApp.');
+      return;
+    }
+
+    const res = await fetch(`${SB_URL}/rest/v1/rpc/estado_pedido`, {
+      method: 'POST',
+      headers: {
+        apikey: SB_KEY,
+        Authorization: `Bearer ${SB_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_codigo: codigo }),
+    }).catch(() => null);
+
+    if (!res || !res.ok) {
+      mostrarError('No pudimos consultar. Probá de nuevo en un rato.');
+      return;
+    }
+
+    const filas = await res.json();
+    const p = Array.isArray(filas) ? (filas[0] as Pedido | undefined) : undefined;
+
+    if (!p) {
+      mostrarError(
+        'No encontramos ese código. Revisá las letras o escribinos por WhatsApp.',
+      );
+      return;
+    }
+
+    const idx = PASOS.findIndex(([e]) => e === p.estado);
+    const cancelado = p.estado === 'cancelado';
+
+    if (pasos) {
+      pasos.innerHTML = '';
+      if (cancelado) {
+        const li = document.createElement('li');
+        li.className = 'seg-paso is-actual';
+        li.innerHTML =
+          '<span class="seg-paso__punto">×</span><span>Pedido cancelado</span>';
+        pasos.appendChild(li);
+      } else {
+        PASOS.forEach(([, texto], i) => {
+          const li = document.createElement('li');
+          li.className = 'seg-paso';
+          if (i < idx) li.classList.add('is-hecho');
+          if (i === idx) li.classList.add('is-actual');
+          const punto = document.createElement('span');
+          punto.className = 'seg-paso__punto';
+          punto.textContent = i <= idx ? '✓' : '';
+          const span = document.createElement('span');
+          span.textContent = texto;
+          li.append(punto, span);
+          pasos.appendChild(li);
+        });
+      }
+    }
+
+    const total = Number(p.total) || 0;
+
+    if (datos) {
+      const lista = (p.items || [])
+        .map((i) => `${i.cantidad} × ${i.nombre}`)
+        .join('<br>');
+      const fecha = new Date(p.created_at).toLocaleString('es-VE', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+
+      datos.innerHTML = `
+        <p><strong>${p.cliente}</strong> · código ${p.codigo}</p>
+        <p style="margin-top:6px">${lista}</p>
+        <p style="margin-top:8px">Total: <strong>$${total}</strong><span id="seg-bs" style="opacity:.75"></span></p>
+        ${p.nota ? `<p style="margin-top:6px">Nota: ${p.nota}</p>` : ''}
+        <p style="margin-top:8px">Pedido del ${fecha}</p>
+      `;
+    }
+
+    if (botonWa) {
+      botonWa.href = `https://wa.me/${negocio.whatsapp}?text=${encodeURIComponent(
+        `Hola, te escribo por el pedido ${p.codigo}.`,
+      )}`;
+      botonWa.hidden = false;
+    }
+
+    if (resultado) resultado.hidden = false;
+
+    // los bolívares llegan después, sin frenar la vista
+    void tasaBs().then((tasa) => {
+      const marca = document.getElementById('seg-bs');
+      if (tasa && marca) {
+        marca.textContent = ` (≈ Bs ${(total * tasa).toLocaleString('es-VE', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })})`;
+      }
+    });
+  }
+
+  const inicial = new URLSearchParams(location.search).get('c');
+  if (inicial && input) {
+    input.value = inicial.toUpperCase().slice(0, 6);
+    void buscar(input.value);
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const codigo = (input?.value || '').trim().toUpperCase();
+    if (codigo.length < 4) {
+      mostrarError('El código tiene 6 letras.');
+      return;
+    }
+    void buscar(codigo);
+  });
+</script>

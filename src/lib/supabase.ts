@@ -80,6 +80,7 @@ export type Pedido = {
   estado: string;
   origen: string | null;
   pago: string | null;
+  codigo: string | null;
   created_at: string;
 };
 

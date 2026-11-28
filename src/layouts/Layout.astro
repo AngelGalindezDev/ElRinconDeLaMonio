@@ -85,44 +85,6 @@ const schema = {
     <div class="bg-texture" aria-hidden="true"></div>
     <slot />
     <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
-    <script
-      is:inline
-      define:vars={{ SB_URL: import.meta.env.PUBLIC_SUPABASE_URL, SB_KEY: import.meta.env.PUBLIC_SUPABASE_ANON_KEY }}
-    >
-      // si la carta tiene fotos nuevas en la base, las aplica sin rebuild
-      (() => {
-        if (!SB_URL || !SB_KEY) return;
-        const cajas = document.querySelectorAll('[data-foto-id]');
-        if (cajas.length === 0) return;
-        fetch(SB_URL + '/rest/v1/productos?select=id,imagen_url&activo=eq.true', {
-          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY },
-        })
-          .then((r) => (r.ok ? r.json() : []))
-          .then((rows) => {
-            for (const row of rows) {
-              if (!row.imagen_url) continue;
-              const cajas = document.querySelectorAll('[data-foto-id="' + row.id + '"]');
-              for (const box of cajas) {
-                const actual = box.querySelector('img');
-                if (actual && actual.getAttribute('src') === row.imagen_url) continue;
-                if (actual) {
-                  actual.removeAttribute('srcset');
-                  actual.removeAttribute('sizes');
-                  actual.src = row.imagen_url;
-                } else {
-                  const img = new Image();
-                  img.src = row.imagen_url;
-                  img.alt = '';
-                  img.loading = 'lazy';
-                  box.innerHTML = '';
-                  box.appendChild(img);
-                }
-              }
-            }
-          })
-          .catch(() => {});
-      })();
-    </script>
     <script is:inline>
       (() => {
         const els = document.querySelectorAll('.reveal');
