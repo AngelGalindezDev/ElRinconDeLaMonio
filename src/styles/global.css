@@ -1068,3 +1068,30 @@ section[id] {
     border-radius: 22px;
   }
 }
+
+/* oferta */
+.producto__media {
+  position: relative;
+}
+
+.producto__tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 4px 8px;
+}
+
+.producto__price s {
+  margin-left: 6px;
+  font-size: 0.8em;
+  color: var(--ink-soft);
+  font-weight: 400;
+}

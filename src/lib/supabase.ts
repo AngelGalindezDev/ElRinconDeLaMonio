@@ -56,6 +56,7 @@ export type Producto = {
   nombre: string;
   categoria: string;
   precio: string;
+  precio_antes?: string | null;
   descripcion: string;
   imagen_url: string | null;
   destacado: boolean;
@@ -80,4 +81,11 @@ export type Pedido = {
   origen: string | null;
   pago: string | null;
   created_at: string;
+};
+
+export type Gasto = {
+  id: string;
+  descripcion: string;
+  monto: number;
+  fecha: string;
 };

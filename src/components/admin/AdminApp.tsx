@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { supabase, setRecordar, type ItemPedido, type Pedido, type Producto } from '../../lib/supabase';
+import { supabase, setRecordar, type Gasto, type ItemPedido, type Pedido, type Producto } from '../../lib/supabase';
 
 const ESTADOS = ['nuevo', 'preparando', 'listo', 'entregado', 'cancelado'];
 
@@ -12,6 +12,40 @@ const diaISO = (iso: string) => {
   const d = new Date(iso);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+
+const PERIODOS = [
+  ['hoy', 'Hoy'],
+  ['ayer', 'Ayer'],
+  ['2d', '2 días'],
+  ['semana', 'Semana'],
+  ['mes', 'Mes'],
+  ['todo', 'Todo'],
+] as const;
+
+type Periodo = (typeof PERIODOS)[number][0];
+
+function rango(p: Periodo): { desde: string; hasta: string } | null {
+  if (p === 'todo') return null;
+  const ahora = new Date();
+  const hasta = diaISO(ahora.toISOString());
+  if (p === 'hoy') return { desde: hasta, hasta };
+  const d = new Date(ahora);
+  if (p === 'ayer') {
+    d.setDate(d.getDate() - 1);
+    const a = diaISO(d.toISOString());
+    return { desde: a, hasta: a };
+  }
+  if (p === '2d') {
+    d.setDate(d.getDate() - 1);
+    return { desde: diaISO(d.toISOString()), hasta };
+  }
+  if (p === 'semana') {
+    d.setDate(d.getDate() - 6);
+    return { desde: diaISO(d.toISOString()), hasta };
+  }
+  const m = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
+  return { desde: diaISO(m.toISOString()), hasta };
+}
 const PAGOS = ['Efectivo', 'Pago móvil', 'Transferencia', 'Zelle', 'Por cobrar'];
 
 const VACIO: Producto = {
@@ -19,6 +53,7 @@ const VACIO: Producto = {
   nombre: '',
   categoria: 'Combos',
   precio: '',
+  precio_antes: '',
   descripcion: '',
   imagen_url: null,
   destacado: false,
@@ -105,10 +140,12 @@ export default function AdminApp() {
   const [recordar, setRecordarState] = useState(true);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
-  const [tab, setTab] = useState<'pedidos' | 'productos'>('pedidos');
-  const [filtro, setFiltro] = useState<'todos' | 'nuevo' | 'preparando' | 'listo'>('todos');
-  const [desde, setDesde] = useState(hoyISO);
-  const [hasta, setHasta] = useState(hoyISO);
+  const [tab, setTab] = useState<'pedidos' | 'productos' | 'cuentas'>('pedidos');
+  const [periodo, setPeriodo] = useState<Periodo>('hoy');
+  const [gastos, setGastos] = useState<Gasto[]>([]);
+  const [gDesc, setGDesc] = useState('');
+  const [gMonto, setGMonto] = useState('');
+  const [gFecha, setGFecha] = useState(hoyISO);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [editando, setEditando] = useState<Producto | null>(null);
@@ -131,12 +168,14 @@ export default function AdminApp() {
 
   const cargar = useCallback(async () => {
     if (!supabase) return;
-    const [p, pr] = await Promise.all([
+    const [p, pr, gs] = await Promise.all([
       supabase.from('pedidos').select('*').order('created_at', { ascending: false }).limit(200),
       supabase.from('productos').select('*').order('orden', { ascending: true }),
+      supabase.from('gastos').select('*').order('fecha', { ascending: false }).limit(300),
     ]);
     if (p.data) setPedidos(p.data as Pedido[]);
     if (pr.data) setProductos(pr.data as Producto[]);
+    if (gs.data) setGastos(gs.data as Gasto[]);
   }, []);
 
   useEffect(() => {
@@ -292,15 +331,50 @@ export default function AdminApp() {
     setSubiendo(false);
   }
 
+  async function agregarGasto() {
+    if (!supabase) return;
+    if (!gDesc.trim() || !(Number(gMonto) > 0)) {
+      setError('Completá descripción y monto.');
+      return;
+    }
+    const { error } = await supabase
+      .from('gastos')
+      .insert({ descripcion: gDesc.trim(), monto: Number(gMonto), fecha: gFecha });
+    if (error) {
+      setError(error.message);
+      return;
+    }
+    setGDesc('');
+    setGMonto('');
+    setAviso('Gasto agregado');
+    await cargar();
+  }
+
+  async function borrarGasto(id: string) {
+    if (!supabase || !confirm('¿Borrar este gasto?')) return;
+    await supabase.from('gastos').delete().eq('id', id);
+    await cargar();
+  }
+
   const visibles = useMemo(() => {
+    const r = rango(periodo);
     return pedidos.filter((p) => {
-      if (filtro !== 'todos' && p.estado !== filtro) return false;
+      if (!r) return true;
       const dia = diaISO(p.created_at);
-      if (desde && dia < desde) return false;
-      if (hasta && dia > hasta) return false;
-      return true;
+      return dia >= r.desde && dia <= r.hasta;
     });
-  }, [pedidos, filtro, desde, hasta]);
+  }, [pedidos, periodo]);
+
+  const cuentas = useMemo(() => {
+    const r = rango(periodo);
+    const dentro = (dia: string) => !r || (dia >= r.desde && dia <= r.hasta);
+    const ventas = pedidos
+      .filter((p) => p.estado !== 'cancelado' && dentro(diaISO(p.created_at)))
+      .reduce((s, p) => s + (Number(p.total) || 0), 0);
+    const gastosPeriodo = gastos.filter((g) => dentro(g.fecha));
+    const totalGastos = gastosPeriodo.reduce((s, g) => s + Number(g.monto), 0);
+    return { ventas, totalGastos, ganancia: ventas - totalGastos, gastosPeriodo };
+  }, [pedidos, gastos, periodo]);
 
   const porCategoria = useMemo(() => {
     const map = new Map<string, Producto[]>();
@@ -407,6 +481,12 @@ export default function AdminApp() {
           >
             Menú
           </button>
+          <button
+            className={tab === 'cuentas' ? 'adm-tab is-on' : 'adm-tab'}
+            onClick={() => setTab('cuentas')}
+          >
+            Cuentas
+          </button>
         </nav>
         <button className="adm-tab" onClick={() => supabase?.auth.signOut()}>
           Salir
@@ -431,56 +511,20 @@ export default function AdminApp() {
             </div>
           </div>
 
-          <div className="adm-fechas">
-            <label>
-              Desde
-              <input
-                type="date"
-                value={desde}
-                max={hasta || undefined}
-                onChange={(e) => setDesde(e.target.value)}
-              />
-            </label>
-            <label>
-              Hasta
-              <input
-                type="date"
-                value={hasta}
-                min={desde || undefined}
-                onChange={(e) => setHasta(e.target.value)}
-              />
-            </label>
-            <button
-              className="adm-btn"
-              onClick={() => {
-                setDesde(hoyISO());
-                setHasta(hoyISO());
-              }}
-            >
-              Hoy
-            </button>
-            <button
-              className="adm-btn"
-              onClick={() => {
-                setDesde('');
-                setHasta('');
-              }}
-            >
-              Ver todo
-            </button>
-          </div>
-
           <div className="adm-filtros">
-            {(['todos', 'nuevo', 'preparando', 'listo'] as const).map((f) => (
+            {PERIODOS.map(([valor, texto]) => (
               <button
-                key={f}
-                className={filtro === f ? 'adm-chip is-on' : 'adm-chip'}
-                onClick={() => setFiltro(f)}
+                key={valor}
+                className={periodo === valor ? 'adm-chip is-on' : 'adm-chip'}
+                onClick={() => setPeriodo(valor)}
               >
-                {f}
+                {texto}
               </button>
             ))}
-            <button className="adm-btn adm-btn--primary adm-nuevo" onClick={() => setNuevo({ ...NUEVO_VACIO })}>
+            <button
+              className="adm-btn adm-btn--primary adm-nuevo"
+              onClick={() => setNuevo({ ...NUEVO_VACIO })}
+            >
               + Pedido
             </button>
           </div>
@@ -589,7 +633,10 @@ export default function AdminApp() {
                       )}
                       <div className="adm-prod-info">
                         <strong>{p.nombre}</strong>
-                        <span className="adm-mute">{p.precio}</span>
+                        <span className="adm-mute">
+                          {p.precio}
+                          {p.precio_antes ? ` · antes ${p.precio_antes}` : ''}
+                        </span>
                         <div className="adm-toggles">
                           <button
                             className={p.activo ? 'adm-mini is-on' : 'adm-mini'}
@@ -614,6 +661,102 @@ export default function AdminApp() {
               </ul>
             </div>
           ))}
+        </section>
+      )}
+
+      {tab === 'cuentas' && (
+        <section className="adm-sec">
+          <div className="adm-sec-head">
+            <h2>Cuentas</h2>
+          </div>
+
+          <div className="adm-filtros">
+            {PERIODOS.map(([valor, texto]) => (
+              <button
+                key={valor}
+                className={periodo === valor ? 'adm-chip is-on' : 'adm-chip'}
+                onClick={() => setPeriodo(valor)}
+              >
+                {texto}
+              </button>
+            ))}
+          </div>
+
+          <div className="adm-resumen adm-resumen--3">
+            <div>
+              <span>Ventas</span>
+              <strong>${cuentas.ventas}</strong>
+              <small>pedidos cobrados</small>
+            </div>
+            <div>
+              <span>Gastos</span>
+              <strong>${cuentas.totalGastos}</strong>
+              <small>inversión</small>
+            </div>
+            <div className={cuentas.ganancia >= 0 ? 'is-pos' : 'is-neg'}>
+              <span>Ganancia</span>
+              <strong>${cuentas.ganancia}</strong>
+              <small>ventas − gastos</small>
+            </div>
+          </div>
+
+          <form
+            className="adm-gasto-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void agregarGasto();
+            }}
+          >
+            <label>
+              Descripción
+              <input
+                value={gDesc}
+                onChange={(e) => setGDesc(e.target.value)}
+                placeholder="Pollo, carbón, bolsas…"
+                required
+              />
+            </label>
+            <label>
+              Monto
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                value={gMonto}
+                onChange={(e) => setGMonto(e.target.value)}
+                placeholder="0"
+                required
+              />
+            </label>
+            <label>
+              Fecha
+              <input type="date" value={gFecha} onChange={(e) => setGFecha(e.target.value)} />
+            </label>
+            <button className="adm-btn adm-btn--primary">Agregar gasto</button>
+          </form>
+
+          <h3 className="adm-sub">Gastos del período</h3>
+          {cuentas.gastosPeriodo.length === 0 ? (
+            <p className="adm-mute">Sin gastos en este período.</p>
+          ) : (
+            <ul className="adm-gastos">
+              {cuentas.gastosPeriodo.map((g) => (
+                <li key={g.id}>
+                  <span>
+                    {new Date(g.fecha + 'T12:00:00').toLocaleDateString('es-VE', {
+                      day: '2-digit',
+                      month: '2-digit',
+                    })}{' '}
+                    · {g.descripcion}
+                  </span>
+                  <strong>${Number(g.monto)}</strong>
+                  <button className="adm-x" onClick={() => borrarGasto(g.id)} aria-label="Borrar">
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       )}
 
@@ -801,6 +944,14 @@ export default function AdminApp() {
                   onChange={(e) => setEditando({ ...editando, precio: e.target.value })}
                   placeholder="$6"
                   required
+                />
+              </label>
+              <label>
+                Precio antes
+                <input
+                  value={editando.precio_antes || ''}
+                  onChange={(e) => setEditando({ ...editando, precio_antes: e.target.value })}
+                  placeholder="Opcional"
                 />
               </label>
             </div>

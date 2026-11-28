@@ -755,3 +755,74 @@ body {
 .adm-prod.is-oculto:hover {
   opacity: 1;
 }
+
+/* cuentas */
+.adm-resumen--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.adm-resumen--3 strong {
+  font-size: 1.35rem;
+}
+
+.adm-resumen--3 small {
+  font-size: 0.68rem;
+}
+
+.adm-resumen .is-pos strong {
+  color: var(--blue);
+}
+
+.adm-resumen .is-neg strong {
+  color: var(--accent);
+}
+
+.adm-sub {
+  font-size: 0.95rem;
+  margin: 18px 0 8px;
+}
+
+.adm-gasto-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.adm-gasto-form label {
+  flex: 1;
+  min-width: 110px;
+}
+
+.adm-gastos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adm-gastos li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.88rem;
+}
+
+.adm-gastos li span {
+  flex: 1;
+  min-width: 0;
+}
+
+.adm-gastos li strong {
+  color: var(--accent);
+}

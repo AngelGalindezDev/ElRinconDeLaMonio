@@ -6,6 +6,7 @@ interface Producto {
   nombre: string;
   categoria: string;
   precio: string;
+  precio_antes?: string | null;
   descripcion: string;
   imagen?: string;
   imagen_url?: string | null;
@@ -29,6 +30,7 @@ const img = producto.imagen
 
 <div class={`producto ${className}`} style={style}>
   <div class="producto__media" data-foto-id={producto.id}>
+    {producto.precio_antes && <span class="producto__tag">Oferta</span>}
     {
       producto.imagen_url ? (
         <img
@@ -57,7 +59,10 @@ const img = producto.imagen
     <h3 class="producto__name">{producto.nombre}</h3>
     <p class="producto__desc">{producto.descripcion}</p>
     <div class="producto__foot">
-      <span class="producto__price">{producto.precio}</span>
+      <span class="producto__price">
+        {producto.precio}
+        {producto.precio_antes && <s>{producto.precio_antes}</s>}
+      </span>
       <button
         class="producto__add"
         data-add
