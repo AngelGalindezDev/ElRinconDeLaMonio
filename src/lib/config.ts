@@ -169,3 +169,50 @@ export function cuentaRegresiva(cfg: Config, ahora = new Date()) {
     texto: cuando ? `Ya cerramos · abrimos ${cuando}` : 'Ya cerramos por hoy',
   };
 }
+
+/** Próximo cambio de estado con la hora exacta, para la cuenta regresiva. */
+export function proximoCambio(cfg: Config, ahora = new Date()) {
+  if (cfg.forzar_abierto) {
+    return { abierto: true, objetivo: null as Date | null, etiqueta: 'Abierto ahora' };
+  }
+  if (!cfg.abierto) {
+    return { abierto: false, objetivo: null as Date | null, etiqueta: 'Pedidos pausados' };
+  }
+
+  const aFecha = (base: Date, hhmm: string) => {
+    const [h, m] = String(hhmm).split(':').map(Number);
+    const f = new Date(base);
+    f.setHours(h || 0, m || 0, 0, 0);
+    return f;
+  };
+
+  const dia = ahora.getDay();
+  const horario = cfg.dias.find((d) => Number(d.dia) === dia);
+  const min = ahora.getHours() * 60 + ahora.getMinutes();
+
+  if (horario) {
+    const abre = minutosDe(horario.desde);
+    const cierra = minutosDe(horario.hasta);
+    const limite = cierra - Math.max(0, cfg.margen_minutos);
+
+    if (min < abre) {
+      return { abierto: false, objetivo: aFecha(ahora, horario.desde), etiqueta: 'Abrimos en' };
+    }
+    if (min < limite) {
+      const cierre = new Date(ahora);
+      cierre.setHours(0, 0, 0, 0);
+      cierre.setMinutes(limite);
+      return { abierto: true, objetivo: cierre, etiqueta: 'Cerramos en' };
+    }
+  }
+
+  for (let salto = 1; salto <= 8; salto++) {
+    const f = new Date(ahora);
+    f.setDate(f.getDate() + salto);
+    const h = cfg.dias.find((d) => Number(d.dia) === f.getDay());
+    if (!h) continue;
+    return { abierto: false, objetivo: aFecha(f, h.desde), etiqueta: 'Abrimos en' };
+  }
+
+  return { abierto: false, objetivo: null as Date | null, etiqueta: 'Cerrado' };
+}

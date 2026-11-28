@@ -1,21 +1,46 @@
-import { cuentaRegresiva, traerConfig } from '../lib/config';
+import { proximoCambio, traerConfig, type Config } from '../lib/config';
 import { traerProductos } from '../lib/productosCliente';
 
 /** Hero (más pedido), estado del horario y sección "Sobre la Moño". */
 export async function iniciarInicio() {
-  const [cfg, productos] = await Promise.all([traerConfig(), traerProductos()]);
+  const [cfgInicial, productos] = await Promise.all([traerConfig(), traerProductos()]);
+  let cfg: Config = cfgInicial;
 
-  // 1) "Abrimos en…" / "Cerramos en…" debajo del título
+  // 1) cuenta regresiva grande: "Abrimos en 00:57:12"
   const estado = document.querySelector<HTMLElement>('[data-estado]');
   if (estado) {
+    const etiqueta = estado.querySelector<HTMLElement>('[data-estado-label]');
+    const tiempo = estado.querySelector<HTMLElement>('[data-estado-tiempo]');
+
+    const dos = (n: number) => String(n).padStart(2, '0');
+
     const pintar = () => {
-      const { abierto, texto } = cuentaRegresiva(cfg);
-      estado.textContent = texto;
+      const { abierto, objetivo, etiqueta: texto } = proximoCambio(cfg);
       estado.hidden = false;
       estado.classList.toggle('is-abierto', abierto);
+
+      if (etiqueta) etiqueta.textContent = texto;
+
+      if (tiempo) {
+        if (objetivo) {
+          const resta = Math.max(0, objetivo.getTime() - Date.now());
+          const s = Math.floor(resta / 1000);
+          tiempo.textContent = `${dos(Math.floor(s / 3600))}:${dos(
+            Math.floor((s % 3600) / 60),
+          )}:${dos(s % 60)}`;
+        } else {
+          tiempo.textContent = '';
+        }
+      }
     };
+
     pintar();
-    setInterval(pintar, 30000);
+    setInterval(pintar, 1000);
+
+    // si cambian el horario desde el panel, se toma en 5 minutos
+    setInterval(async () => {
+      cfg = await traerConfig();
+    }, 300000);
   }
 
   // 2) la foto del más pedido reemplaza la ilustración

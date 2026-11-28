@@ -39,8 +39,6 @@ const sobreTexto =
 
           <h1 class="hero__title">El Rincón de la <em>Moño</em></h1>
 
-          <p class="hero__estado" data-estado hidden></p>
-
           <p class="hero__text">
             {negocio.descripcion}
           </p>
@@ -54,6 +52,11 @@ const sobreTexto =
             <span>Pedidos online</span>
             <span>Retiro en {negocio.ciudad}</span>
             <span>Delivery gratis en Mijagüito</span>
+          </div>
+
+          <div class="hero__estado" data-estado hidden>
+            <span class="hero__estado-label" data-estado-label></span>
+            <strong class="hero__estado-tiempo" data-estado-tiempo></strong>
           </div>
         </div>
 
