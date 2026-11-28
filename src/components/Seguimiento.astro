@@ -48,6 +48,20 @@ const whatsappBase = `https://wa.me/${negocio.whatsapp}`;
 
 <script>
   import negocio from '../data/negocio.json';
+  import { traerConfig } from '../lib/config';
+  import { normalizarNumero } from '../lib/whatsapp';
+
+  let numero = negocio.whatsapp;
+  void traerConfig().then((cfg) => {
+    if (!cfg.whatsapp) return;
+    numero = cfg.whatsapp;
+    const boton = document.getElementById('seg-wa') as HTMLAnchorElement | null;
+    if (boton) {
+      boton.href = `https://wa.me/${normalizarNumero(numero)}?text=${encodeURIComponent(
+        'Hola, quería consultar por un pedido.',
+      )}`;
+    }
+  });
 
   const SB_URL = import.meta.env.PUBLIC_SUPABASE_URL;
   const SB_KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
@@ -180,7 +194,7 @@ const whatsappBase = `https://wa.me/${negocio.whatsapp}`;
     }
 
     if (botonWa) {
-      botonWa.href = `https://wa.me/${negocio.whatsapp}?text=${encodeURIComponent(
+      botonWa.href = `https://wa.me/${normalizarNumero(numero)}?text=${encodeURIComponent(
         `Hola, te escribo por el pedido ${p.codigo}.`,
       )}`;
     }

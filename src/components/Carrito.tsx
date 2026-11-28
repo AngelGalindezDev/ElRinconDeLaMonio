@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent } from 'react';
 import { supabase } from '../lib/supabase';
 import { traerProductos } from '../lib/productosCliente';
 import { estadoHorario, traerConfig, type Config } from '../lib/config';
+import { normalizarNumero } from '../lib/whatsapp';
 
 type Prod = {
   id: string;
@@ -522,8 +523,9 @@ export default function Carrito({
     guardarDatos({ nombre, telefono, nota: '' });
   }
 
+  const numeroWhatsApp = normalizarNumero(config?.whatsapp || whatsapp);
   const linkWhatsApp = enviado
-    ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(mensajePedido(enviado))}`
+    ? `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensajePedido(enviado))}`
     : '';
 
   return (

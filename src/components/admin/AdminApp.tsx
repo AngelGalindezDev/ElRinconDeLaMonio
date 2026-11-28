@@ -221,6 +221,7 @@ export default function AdminApp() {
   const [cfgMargen, setCfgMargen] = useState(120);
   const [cfgSobreTexto, setCfgSobreTexto] = useState('');
   const [cfgSobreFoto, setCfgSobreFoto] = useState('');
+  const [cfgWhatsapp, setCfgWhatsapp] = useState('');
   const [gDesc, setGDesc] = useState('');
   const [gMonto, setGMonto] = useState('');
   const [gFecha, setGFecha] = useState(hoyISO);
@@ -273,6 +274,7 @@ export default function AdminApp() {
       setCfgMargen(Number(c.margen_minutos) || 0);
       setCfgSobreTexto(typeof c.sobre_texto === 'string' ? c.sobre_texto : '');
       setCfgSobreFoto(typeof c.sobre_foto_url === 'string' ? c.sobre_foto_url : '');
+      setCfgWhatsapp(typeof c.whatsapp === 'string' ? c.whatsapp : '');
     }
   }, []);
 
@@ -655,6 +657,7 @@ export default function AdminApp() {
         forzar_abierto: cfgForzar,
         dias: cfgDias,
         margen_minutos: Number(cfgMargen) || 0,
+        whatsapp: cfgWhatsapp.trim() || null,
       })
       .eq('id', 1);
     setSubiendo(false);
@@ -1333,6 +1336,17 @@ export default function AdminApp() {
           <p className="adm-mute" style={{ marginBottom: 12 }}>
             Fuera de este horario la web no deja confirmar pedidos.
           </p>
+
+          <label className="adm-wa">
+            WhatsApp del negocio
+            <input
+              value={cfgWhatsapp}
+              onChange={(e) => setCfgWhatsapp(e.target.value)}
+              inputMode="tel"
+              placeholder="04245138531"
+            />
+            <small>Se usa en "Escríbenos", en el carrito y en el seguimiento del pedido.</small>
+          </label>
 
           <label className="adm-check adm-horario-abierto">
             <input

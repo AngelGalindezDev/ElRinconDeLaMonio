@@ -202,3 +202,9 @@ Los redirects `/home → /` y `/admin → /panel` están en `public/_redirects`.
 Todas las fechas y horarios se calculan en `America/Caracas` (`src/lib/tiempo.ts`), sin importar
 la zona horaria del visitante o del servidor: la cuenta regresiva del hero, el estado del
 carrito, el filtro "Hoy" de pedidos y las fechas relativas.
+
+
+## WhatsApp configurable
+
+El número vive en `configuracion.whatsapp` y se edita en la pestaña Horario. La web lo toma en
+tiempo real para "Escríbenos", el carrito y el seguimiento (`data-wa` + `normalizarNumero`).

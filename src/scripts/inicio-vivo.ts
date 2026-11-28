@@ -1,4 +1,5 @@
 import { proximoCambio, traerConfig, type Config } from '../lib/config';
+import { normalizarNumero } from '../lib/whatsapp';
 import { traerProductos } from '../lib/productosCliente';
 
 /** Hero (más pedido), estado del horario y sección "Sobre la Moño". */
@@ -60,6 +61,15 @@ export async function iniciarInicio() {
       if (mas?.nombre) img.setAttribute('alt', mas.nombre);
     }
     if (badge) badge.hidden = !src;
+  }
+
+  // 2.5) WhatsApp del negocio en los enlaces estáticos
+  if (cfg.whatsapp) {
+    const numero = normalizarNumero(cfg.whatsapp);
+    document.querySelectorAll<HTMLAnchorElement>('[data-wa]').forEach((a) => {
+      const mensaje = a.dataset.wa || 'Hola! Quería consultar por un pedido.';
+      a.href = `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
+    });
   }
 
   // 3) "Sobre la Moño": foto y texto desde el panel

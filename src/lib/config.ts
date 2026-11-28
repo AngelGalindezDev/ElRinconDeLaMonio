@@ -9,6 +9,7 @@ export type Config = {
   margen_minutos: number;
   sobre_texto?: string | null;
   sobre_foto_url?: string | null;
+  whatsapp?: string | null;
 };
 
 export const DIAS = [
@@ -39,7 +40,7 @@ export async function traerConfig(): Promise<Config> {
 
   try {
     const res = await fetch(
-      `${url}/rest/v1/configuracion?select=abierto,forzar_abierto,dias,margen_minutos,sobre_texto,sobre_foto_url&id=eq.1`,
+      `${url}/rest/v1/configuracion?select=abierto,forzar_abierto,dias,margen_minutos,sobre_texto,sobre_foto_url,whatsapp&id=eq.1`,
       {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
         cache: 'no-store',
@@ -56,6 +57,7 @@ export async function traerConfig(): Promise<Config> {
       margen_minutos: Number(c.margen_minutos) || 0,
       sobre_texto: typeof c.sobre_texto === 'string' ? c.sobre_texto : null,
       sobre_foto_url: typeof c.sobre_foto_url === 'string' ? c.sobre_foto_url : null,
+      whatsapp: typeof c.whatsapp === 'string' ? c.whatsapp : null,
     };
   } catch {
     return CONFIG_DEF;

@@ -1208,3 +1208,45 @@ body {
   flex: 1;
   min-width: 200px;
 }
+
+/* whatsapp del negocio */
+.adm-wa {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
+  max-width: 320px;
+}
+
+.adm-wa input {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 9px 12px;
+}
+
+.adm-wa small {
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+/* en pantallas chicas: marca y salir arriba, pestañas en su propia fila */
+@media (max-width: 640px) {
+  .adm-head strong {
+    margin-right: auto;
+  }
+
+  .adm-head nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+  }
+}
