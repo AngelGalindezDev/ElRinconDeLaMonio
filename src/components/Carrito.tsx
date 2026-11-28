@@ -46,26 +46,26 @@ function mensajePedido(e: Enviado) {
       const unitario = precioNum(l.precio);
       const sub = unitario * l.cantidad;
       const detalle = l.cantidad > 1 ? ` (${l.precio} c/u)` : '';
-      return `• ${l.cantidad} × *${l.nombre}*${detalle} = *$${sub}*`;
+      return `• ${l.cantidad} × ${l.nombre}${detalle} = $${sub}`;
     })
     .join('\n');
 
   const partes = [
-    `*Hola, soy ${e.nombre}.*`,
+    `Hola, soy *${e.nombre}*.`,
     '',
     'Quiero hacer este pedido:',
     '',
     lineas,
     '',
-    `*Total: $${e.total}*`,
+    `Total: *$${e.total}*`,
   ];
 
   if (e.nota.trim()) {
-    partes.push('', `*Nota:* ${e.nota.trim()}`);
+    partes.push('', `Nota: *${e.nota.trim()}*`);
   }
 
   if (e.telefono.trim()) {
-    partes.push('', `*Mi teléfono:* ${e.telefono.trim()}`);
+    partes.push('', `Mi teléfono: *${e.telefono.trim()}*`);
   }
 
   return partes.join('\n');
