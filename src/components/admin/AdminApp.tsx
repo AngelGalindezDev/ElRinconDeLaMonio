@@ -581,7 +581,7 @@ export default function AdminApp() {
               <ul className="adm-productos">
                 {items.map((p) => (
                   <li key={p.id}>
-                    <div className="adm-prod">
+                    <div className={p.activo ? 'adm-prod' : 'adm-prod is-oculto'}>
                       {p.imagen_url ? (
                         <img src={p.imagen_url} alt="" />
                       ) : (
