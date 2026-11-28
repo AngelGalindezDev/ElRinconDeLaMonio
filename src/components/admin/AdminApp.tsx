@@ -366,7 +366,11 @@ export default function AdminApp() {
   const opciones = useMemo(() => {
     const dias = pedidos.map((p) => diasAtras(diaISO(p.created_at)));
     const hay = (min: number, max: number) => dias.some((d) => d >= min && d <= max);
-    const anios = new Set(pedidos.map((p) => String(new Date(p.created_at).getFullYear())));
+    const anios = new Set(
+      pedidos
+        .filter((p) => diasAtras(diaISO(p.created_at)) > 60)
+        .map((p) => String(new Date(p.created_at).getFullYear())),
+    );
     const deltas: Record<string, [number, number]> = {
       d1: [1, 1],
       d2: [2, 2],
