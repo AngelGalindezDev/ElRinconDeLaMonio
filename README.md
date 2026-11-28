@@ -45,12 +45,22 @@ Las imágenes actuales son ilustraciones de reemplazo generadas con
 3. Hero y foto de “Sobre la Moño”: `src/assets/hero.jpg` y `src/assets/sobre.jpg`.
 4. Astro las convierte a WebP y genera los tamaños solo.
 
+## Pedidos desde la web
+
+La carta tiene botones **+ Agregar**. El carrito (isla React) arma el pedido, pide
+nombre y teléfono, y lo inserta en `pedidos` con `origen: 'web'` y estado `nuevo`.
+No hace falta WhatsApp: el panel lo recibe y desde ahí se cambia el estado.
+
+La política RLS permite `insert` anónimo pero no `select`: nadie puede leer los pedidos
+desde el navegador, solo el panel autenticado.
+
 ## Panel de administración (`/panel`)
 
 App para el celular. Usa Supabase para base de datos, login y fotos.
 
 - **Pedidos:** resumen del día (total y cantidad), filtros (hoy, nuevos, preparando,
-  listos, todos), estados, llamar/WhatsApp, copiar resumen y borrar.
+  listos, todos), estados, llamar/WhatsApp, copiar resumen y borrar. Los pedidos
+  hechos en la web entran solos con origen `web`.
 - **Pedido manual:** para los que llegan por WhatsApp o mostrador. Elegís productos,
   cantidades, forma de pago y origen; calcula el total solo.
 - **Carta:** crear/editar productos, precio, descripción, orden, foto; toggles rápidos

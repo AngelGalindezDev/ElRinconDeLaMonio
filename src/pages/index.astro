@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Bow from '../components/Bow.astro';
 import IconWhatsApp from '../components/IconWhatsApp.astro';
+import Carrito from '../components/Carrito.tsx';
 
 import negocio from '../data/negocio.json';
 import { getProductos } from '../lib/productos';
@@ -38,15 +39,12 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
           </p>
 
           <div class="hero__actions">
-            <a class="btn btn--primary" href={waLink()} target="_blank" rel="noopener">
-              <IconWhatsApp class="btn__icon" />
-              Pedir por WhatsApp
-            </a>
+            <button class="btn btn--primary" data-open-cart>Hacer pedido</button>
             <a class="btn btn--ghost" href="#carta">Ver la carta</a>
           </div>
 
           <div class="hero__meta">
-            <span>Pedidos por WhatsApp</span>
+            <span>Pedidos online</span>
             <span>Retiro en {negocio.ciudad}</span>
             <span>Delivery a coordinar</span>
           </div>
@@ -90,7 +88,7 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
             <span class="eyebrow">La carta</span>
             <h2 class="section__title" style="margin-top:10px">Todo lo que se hace acá</h2>
             <p class="section__intro">
-              Precios en dólares. Toca un combo para pedirlo por WhatsApp y confirmamos disponibilidad.
+              Precios en dólares. Tocá <strong>+ Agregar</strong> y armá tu pedido sin salir de la página.
             </p>
           </div>
         </div>
@@ -185,15 +183,12 @@ const destacados = productos.filter((p) => p.destacado).slice(0, 4);
     </section>
   </main>
 
+  <Carrito
+    client:load
+    productos={productos.map((p) => ({ id: p.id, nombre: p.nombre, precio: p.precio }))}
+  />
+
   <Footer />
 
-  <a
-    class="wa-float"
-    href={waLink()}
-    target="_blank"
-    rel="noopener"
-    aria-label="Escribinos por WhatsApp"
-  >
-    <IconWhatsApp />
-  </a>
+
 </Layout>

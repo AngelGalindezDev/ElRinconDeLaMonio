@@ -1,8 +1,6 @@
 ---
-import IconWhatsApp from './IconWhatsApp.astro';
 import negocio from '../data/negocio.json';
 import logo from '../assets/logo.svg';
-import { waLink } from '../lib/whatsapp';
 ---
 
 <header class="site-header">
@@ -18,9 +16,6 @@ import { waLink } from '../lib/whatsapp';
       <a href="#visita">Dónde encontrarnos</a>
     </nav>
 
-    <a class="btn btn--primary" href={waLink()} target="_blank" rel="noopener">
-      <IconWhatsApp class="btn__icon" />
-      Pedir
-    </a>
+    <button class="btn btn--primary" data-open-cart>Pedir</button>
   </div>
 </header>

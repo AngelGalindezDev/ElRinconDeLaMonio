@@ -1,6 +1,5 @@
 ---
 import { Image } from 'astro:assets';
-import { waLink } from '../lib/whatsapp';
 
 interface Producto {
   id: string;
@@ -28,14 +27,7 @@ const img = producto.imagen
   : undefined;
 ---
 
-<a
-  class={`producto ${className}`}
-  style={style}
-  href={waLink(`Hola! Vi la web y quería consultar por ${producto.nombre}.`)}
-  target="_blank"
-  rel="noopener"
-  aria-label={`Consultar por ${producto.nombre} por WhatsApp`}
->
+<div class={`producto ${className}`} style={style}>
   <div class="producto__media">
     {
       producto.imagen_url ? (
@@ -64,6 +56,18 @@ const img = producto.imagen
     <span class="producto__cat">{producto.categoria}</span>
     <h3 class="producto__name">{producto.nombre}</h3>
     <p class="producto__desc">{producto.descripcion}</p>
-    <span class="producto__price">{producto.precio}</span>
+    <div class="producto__foot">
+      <span class="producto__price">{producto.precio}</span>
+      <button
+        class="producto__add"
+        data-add
+        data-id={producto.id}
+        data-nombre={producto.nombre}
+        data-precio={producto.precio}
+        aria-label={`Agregar ${producto.nombre} al pedido`}
+      >
+        + Agregar
+      </button>
+    </div>
   </div>
-</a>
+</div>
