@@ -6,7 +6,8 @@
   "direccion": "Vía Principal, Mijagüito",
   "whatsapp": "5491100000000",
   "pagoMovil": {
-    "banco": "0102 · Banco de Venezuela",
+    "codigo": "0102",
+    "banco": "Banco de Venezuela",
     "telefono": "04245138531",
     "cedula": "V-21058424",
     "titular": ""

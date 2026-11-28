@@ -1508,3 +1508,28 @@ section[id] {
   padding: 0;
   cursor: pointer;
 }
+
+/* botón que copia los datos del pago móvil para el banco */
+.cart-copiar-todo {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 9px 13px;
+  margin-bottom: 4px;
+  cursor: pointer;
+}
+
+.cart-copiar-todo:hover {
+  border-color: var(--ink);
+}
+
+.cart-copiar-todo:active {
+  transform: translateY(1px);
+}

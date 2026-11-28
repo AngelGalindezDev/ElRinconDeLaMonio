@@ -7,6 +7,7 @@ type Linea = { nombre: string; precio: string; cantidad: number };
 
 type Datos = { nombre: string; telefono: string; nota: string };
 type PagoMovil = {
+  codigo?: string;
   banco: string;
   telefono: string;
   cedula: string;
@@ -127,7 +128,6 @@ export default function Carrito({
   const [metodo, setMetodo] = useState<'pagomovil' | 'recibir'>(
     hayPagoMovil ? 'pagomovil' : 'recibir',
   );
-  const [referencia, setReferencia] = useState('');
   const [copiado, setCopiado] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [ok, setOk] = useState(false);
@@ -242,6 +242,16 @@ export default function Carrito({
     });
   }
 
+  // formato que pide el banco: código, cédula, teléfono y monto (uno por línea)
+  function datosBanco() {
+    if (!pagoMovil) return '';
+    const monto = tasa ? (total * tasa).toFixed(2).replace('.', ',') : String(total);
+    const cedula = pagoMovil.cedula.replace(/\D/g, '');
+    return [pagoMovil.codigo || '', cedula, pagoMovil.telefono, monto]
+      .filter(Boolean)
+      .join('\n');
+  }
+
   async function copiar(texto: string, campo: string) {
     try {
       await navigator.clipboard.writeText(texto);
@@ -273,10 +283,7 @@ export default function Carrito({
     setEnviando(true);
     setError('');
     const codigo = nuevoCodigo();
-    const pagoTexto =
-      metodo === 'pagomovil' && hayPagoMovil
-        ? `Pago Móvil${referencia.trim() ? ` · ${referencia.trim()}` : ''}`
-        : 'Al recibir';
+    const pagoTexto = metodo === 'pagomovil' && hayPagoMovil ? 'Pago Móvil' : 'Al recibir';
 
     const { error } = await supabase.from('pedidos').insert({
       cliente: nombre.trim(),
@@ -311,7 +318,6 @@ export default function Carrito({
     setOk(true);
     setLineas([]);
     setPaso('datos');
-    setReferencia('');
 
     // la nota era para este pedido: se borra. Nombre y teléfono quedan.
     setNota('');
@@ -424,16 +430,9 @@ export default function Carrito({
                 {metodo === 'pagomovil' && hayPagoMovil ? (
                   <>
                     <p className="cart-pago__monto">Monto a transferir</p>
-                    <button
-                      type="button"
-                      className="cart-monto"
-                      onClick={() =>
-                        copiar(tasa ? bs(total * tasa) : String(total), 'monto')
-                      }
-                    >
+                    <p className="cart-monto">
                       <strong>{tasa ? bs(total * tasa) : total}</strong>
-                      <span>{copiado === 'monto' ? '✓ copiado' : 'copiar'}</span>
-                    </button>
+                    </p>
                     <p className="cart-pago__usd">
                       Equivale a ${total}
                       {tasa ? ' · tasa BCV del día' : ''}
@@ -442,25 +441,18 @@ export default function Carrito({
                     <dl className="cart-datos">
                       <div>
                         <dt>Banco</dt>
-                        <dd>{pagoMovil.banco}</dd>
+                        <dd>
+                          {pagoMovil.codigo ? `${pagoMovil.codigo} · ` : ''}
+                          {pagoMovil.banco}
+                        </dd>
                       </div>
                       <div>
                         <dt>Teléfono</dt>
-                        <dd>
-                          <button type="button" onClick={() => copiar(pagoMovil.telefono, 'tel')}>
-                            {pagoMovil.telefono}
-                            <span>{copiado === 'tel' ? '✓' : 'copiar'}</span>
-                          </button>
-                        </dd>
+                        <dd>{pagoMovil.telefono}</dd>
                       </div>
                       <div>
                         <dt>Cédula</dt>
-                        <dd>
-                          <button type="button" onClick={() => copiar(pagoMovil.cedula, 'ced')}>
-                            {pagoMovil.cedula}
-                            <span>{copiado === 'ced' ? '✓' : 'copiar'}</span>
-                          </button>
-                        </dd>
+                        <dd>{pagoMovil.cedula}</dd>
                       </div>
                       {pagoMovil.titular.trim() && (
                         <div>
@@ -470,18 +462,30 @@ export default function Carrito({
                       )}
                     </dl>
 
-                    <label className="cart-ref">
-                      Número de referencia (opcional)
-                      <input
-                        value={referencia}
-                        onChange={(e) => setReferencia(e.target.value)}
-                        inputMode="numeric"
-                        placeholder="12345678"
-                      />
-                    </label>
+                    <button
+                      type="button"
+                      className="cart-copiar-todo"
+                      onClick={() => copiar(datosBanco(), 'todo')}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="15"
+                        height="15"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.9"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="9" y="9" width="12" height="12" rx="2" />
+                        <path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1" />
+                      </svg>
+                      {copiado === 'todo' ? '¡Copiado!' : 'Copiar datos'}
+                    </button>
 
                     <p className="cart-hint">
-                      Mandanos el comprobante por WhatsApp después de enviar el pedido.
+                      Pegalos en tu banco y mandanos el comprobante por WhatsApp.
                     </p>
                   </>
                 ) : (
