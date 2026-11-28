@@ -77,11 +77,10 @@ function fechaRelativa(iso: string) {
   const dia = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const hoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate());
   const dias = Math.round((hoy.getTime() - dia.getTime()) / 86400000);
-  const hora = d.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
 
-  if (dias <= 0) return `Hoy, ${hora}`;
-  if (dias === 1) return `Ayer, ${hora}`;
-  if (dias < 7) return `Hace ${dias} días, ${hora}`;
+  if (dias <= 0) return 'Hoy';
+  if (dias === 1) return 'Ayer';
+  if (dias < 7) return `Hace ${dias} días`;
   if (dias < 30) {
     const s = Math.floor(dias / 7);
     return `Hace ${s} ${s === 1 ? 'semana' : 'semanas'}`;
