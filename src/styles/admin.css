@@ -964,3 +964,38 @@ body {
     margin-left: 0;
   }
 }
+
+/* filtro por estado */
+.adm-estados-filtro {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+
+.adm-estados-filtro::-webkit-scrollbar {
+  display: none;
+}
+
+.adm-estados-filtro .adm-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.adm-chip__n {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 1px 6px;
+}
+
+.adm-chip.is-on .adm-chip__n {
+  color: var(--paper);
+  background: rgba(236, 234, 230, 0.22);
+}

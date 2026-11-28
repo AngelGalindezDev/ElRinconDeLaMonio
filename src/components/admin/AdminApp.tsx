@@ -227,6 +227,7 @@ export default function AdminApp() {
   const [cargando, setCargando] = useState(false);
   const [tab, setTab] = useState<'pedidos' | 'productos' | 'cuentas'>('pedidos');
   const [periodo, setPeriodo] = useState<Periodo>('hoy');
+  const [filtroEstado, setFiltroEstado] = useState<string>('todos');
   const [gastos, setGastos] = useState<Gasto[]>([]);
   const [gDesc, setGDesc] = useState('');
   const [gMonto, setGMonto] = useState('');
@@ -605,7 +606,7 @@ export default function AdminApp() {
     if (!opciones.some((o) => o.valor === periodo)) setPeriodo('hoy');
   }, [opciones, periodo]);
 
-  const visibles = useMemo(() => {
+  const enPeriodo = useMemo(() => {
     const r = rango(periodo);
     return pedidos.filter((p) => {
       if (!r) return true;
@@ -613,6 +614,18 @@ export default function AdminApp() {
       return dia >= r.desde && dia <= r.hasta;
     });
   }, [pedidos, periodo]);
+
+  const conteoEstados = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const p of enPeriodo) m[p.estado] = (m[p.estado] || 0) + 1;
+    return m;
+  }, [enPeriodo]);
+
+  const visibles = useMemo(
+    () =>
+      filtroEstado === 'todos' ? enPeriodo : enPeriodo.filter((p) => p.estado === filtroEstado),
+    [enPeriodo, filtroEstado],
+  );
 
   const cuentas = useMemo(() => {
     const r = rango(periodo);
@@ -802,6 +815,26 @@ export default function AdminApp() {
             >
               + Pedido
             </button>
+          </div>
+
+          <div className="adm-estados-filtro">
+            <button
+              type="button"
+              className={filtroEstado === 'todos' ? 'adm-chip is-on' : 'adm-chip'}
+              onClick={() => setFiltroEstado('todos')}
+            >
+              Todos <span className="adm-chip__n">{enPeriodo.length}</span>
+            </button>
+            {ESTADOS.map((e) => (
+              <button
+                key={e}
+                type="button"
+                className={filtroEstado === e ? 'adm-chip is-on' : 'adm-chip'}
+                onClick={() => setFiltroEstado(e)}
+              >
+                {e} <span className="adm-chip__n">{conteoEstados[e] || 0}</span>
+              </button>
+            ))}
           </div>
 
           {visibles.length === 0 && <p className="adm-mute">No hay pedidos en este filtro.</p>}
