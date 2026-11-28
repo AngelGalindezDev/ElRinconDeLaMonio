@@ -694,11 +694,14 @@ section[id] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: rgba(236, 234, 230, 0.85);
+  color: var(--gold);
+  font-weight: 600;
 }
 
 .footer__dev a:hover {
-  color: var(--gold);
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------- whatsapp flotante ---------- */
