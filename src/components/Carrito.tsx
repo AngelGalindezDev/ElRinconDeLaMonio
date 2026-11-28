@@ -128,6 +128,7 @@ export default function Carrito({
     hayPagoMovil ? 'pagomovil' : 'recibir',
   );
   const [referencia, setReferencia] = useState('');
+  const [copiado, setCopiado] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [ok, setOk] = useState(false);
   const [enviado, setEnviado] = useState<Enviado | null>(null);
@@ -239,6 +240,16 @@ export default function Carrito({
         .map((l) => (l.nombre === p.nombre ? { ...l, cantidad: l.cantidad + delta } : l))
         .filter((l) => l.cantidad > 0);
     });
+  }
+
+  async function copiar(texto: string, campo: string) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      setCopiado(campo);
+      setTimeout(() => setCopiado(''), 1600);
+    } catch {
+      /* si el navegador no deja copiar, el dato igual se ve */
+    }
   }
 
   function confirmar() {
@@ -412,10 +423,20 @@ export default function Carrito({
 
                 {metodo === 'pagomovil' && hayPagoMovil ? (
                   <>
-                    <p className="cart-pago__monto">
-                      Transferí{' '}
-                      <strong>{tasa ? `Bs ${bs(total * tasa)}` : `$${total}`}</strong>
-                      {tasa && <span> (${total})</span>}
+                    <p className="cart-pago__monto">Monto a transferir</p>
+                    <button
+                      type="button"
+                      className="cart-monto"
+                      onClick={() =>
+                        copiar(tasa ? bs(total * tasa) : String(total), 'monto')
+                      }
+                    >
+                      <strong>{tasa ? bs(total * tasa) : total}</strong>
+                      <span>{copiado === 'monto' ? '✓ copiado' : 'copiar'}</span>
+                    </button>
+                    <p className="cart-pago__usd">
+                      Equivale a ${total}
+                      {tasa ? ' · tasa BCV del día' : ''}
                     </p>
 
                     <dl className="cart-datos">
@@ -425,16 +446,28 @@ export default function Carrito({
                       </div>
                       <div>
                         <dt>Teléfono</dt>
-                        <dd>{pagoMovil.telefono}</dd>
+                        <dd>
+                          <button type="button" onClick={() => copiar(pagoMovil.telefono, 'tel')}>
+                            {pagoMovil.telefono}
+                            <span>{copiado === 'tel' ? '✓' : 'copiar'}</span>
+                          </button>
+                        </dd>
                       </div>
                       <div>
                         <dt>Cédula</dt>
-                        <dd>{pagoMovil.cedula}</dd>
+                        <dd>
+                          <button type="button" onClick={() => copiar(pagoMovil.cedula, 'ced')}>
+                            {pagoMovil.cedula}
+                            <span>{copiado === 'ced' ? '✓' : 'copiar'}</span>
+                          </button>
+                        </dd>
                       </div>
-                      <div>
-                        <dt>Titular</dt>
-                        <dd>{pagoMovil.titular}</dd>
-                      </div>
+                      {pagoMovil.titular.trim() && (
+                        <div>
+                          <dt>Titular</dt>
+                          <dd>{pagoMovil.titular}</dd>
+                        </div>
+                      )}
                     </dl>
 
                     <label className="cart-ref">
