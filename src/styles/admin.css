@@ -722,3 +722,27 @@ body {
 .adm-enlace-foot .adm-check {
   padding-bottom: 10px;
 }
+
+/* menú agrupado por categoría */
+.adm-catblock {
+  margin-bottom: 16px;
+}
+
+.adm-cat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  margin-bottom: 8px;
+}
+
+.adm-cat span {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 2px 7px;
+}

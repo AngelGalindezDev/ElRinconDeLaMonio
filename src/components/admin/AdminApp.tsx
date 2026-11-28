@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { supabase, setRecordar, type ItemPedido, type Pedido, type Producto } from '../../lib/supabase';
-import type { Enlace } from '../../lib/navegacion';
 
 const ESTADOS = ['nuevo', 'preparando', 'listo', 'entregado', 'cancelado'];
 
@@ -106,13 +105,12 @@ export default function AdminApp() {
   const [recordar, setRecordarState] = useState(true);
   const [error, setError] = useState('');
   const [cargando, setCargando] = useState(false);
-  const [tab, setTab] = useState<'pedidos' | 'productos' | 'menu'>('pedidos');
+  const [tab, setTab] = useState<'pedidos' | 'productos'>('pedidos');
   const [filtro, setFiltro] = useState<'todos' | 'nuevo' | 'preparando' | 'listo'>('todos');
   const [desde, setDesde] = useState(hoyISO);
   const [hasta, setHasta] = useState(hoyISO);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [productos, setProductos] = useState<Producto[]>([]);
-  const [enlaces, setEnlaces] = useState<Enlace[]>([]);
   const [editando, setEditando] = useState<Producto | null>(null);
   const [nuevo, setNuevo] = useState<PedidoNuevo | null>(null);
   const [subiendo, setSubiendo] = useState(false);
@@ -133,14 +131,12 @@ export default function AdminApp() {
 
   const cargar = useCallback(async () => {
     if (!supabase) return;
-    const [p, pr, nv] = await Promise.all([
+    const [p, pr] = await Promise.all([
       supabase.from('pedidos').select('*').order('created_at', { ascending: false }).limit(200),
       supabase.from('productos').select('*').order('orden', { ascending: true }),
-      supabase.from('navegacion').select('*').order('orden', { ascending: true }),
     ]);
     if (p.data) setPedidos(p.data as Pedido[]);
     if (pr.data) setProductos(pr.data as Producto[]);
-    if (nv.data) setEnlaces(nv.data as Enlace[]);
   }, []);
 
   useEffect(() => {
@@ -257,42 +253,6 @@ export default function AdminApp() {
     await cargar();
   }
 
-  async function guardarEnlace(e: Enlace) {
-    if (!supabase) return;
-    setSubiendo(true);
-    const { error } = await supabase
-      .from('navegacion')
-      .update({
-        etiqueta: e.etiqueta,
-        href: e.href,
-        orden: Number(e.orden) || 0,
-        activo: e.activo,
-      })
-      .eq('id', e.id);
-    setSubiendo(false);
-    if (error) setError(error.message);
-    else setAviso('Menú actualizado');
-  }
-
-  async function nuevoEnlace() {
-    if (!supabase) return;
-    const orden = (enlaces[enlaces.length - 1]?.orden || 0) + 1;
-    await supabase
-      .from('navegacion')
-      .insert({ etiqueta: 'Nuevo enlace', href: '#', orden });
-    await cargar();
-  }
-
-  async function borrarEnlace(id: string) {
-    if (!supabase || !confirm('¿Borrar este enlace?')) return;
-    await supabase.from('navegacion').delete().eq('id', id);
-    await cargar();
-  }
-
-  function editarEnlace(e: Enlace) {
-    setEnlaces((prev) => prev.map((x) => (x.id === e.id ? e : x)));
-  }
-
   async function toggleProducto(p: Producto, campo: 'activo' | 'destacado') {
     if (!supabase) return;
     const valor = !p[campo];
@@ -333,6 +293,16 @@ export default function AdminApp() {
       return true;
     });
   }, [pedidos, filtro, desde, hasta]);
+
+  const porCategoria = useMemo(() => {
+    const map = new Map<string, Producto[]>();
+    for (const p of productos) {
+      const arr = map.get(p.categoria) || [];
+      arr.push(p);
+      map.set(p.categoria, arr);
+    }
+    return [...map.entries()];
+  }, [productos]);
 
   const resumen = useMemo(() => {
     const deHoy = pedidos.filter((p) => esHoy(p.created_at) && p.estado !== 'cancelado');
@@ -426,12 +396,6 @@ export default function AdminApp() {
           <button
             className={tab === 'productos' ? 'adm-tab is-on' : 'adm-tab'}
             onClick={() => setTab('productos')}
-          >
-            Carta
-          </button>
-          <button
-            className={tab === 'menu' ? 'adm-tab is-on' : 'adm-tab'}
-            onClick={() => setTab('menu')}
           >
             Menú
           </button>
@@ -590,7 +554,7 @@ export default function AdminApp() {
       {tab === 'productos' && (
         <section className="adm-sec">
           <div className="adm-sec-head">
-            <h2>Carta</h2>
+            <h2>Menú</h2>
             <div className="adm-acciones">
               <button className="adm-btn" onClick={cargar}>
                 Actualizar
@@ -601,100 +565,47 @@ export default function AdminApp() {
             </div>
           </div>
 
-          <ul className="adm-productos">
-            {productos.map((p) => (
-              <li key={p.id}>
-                <div className="adm-prod">
-                  {p.imagen_url ? <img src={p.imagen_url} alt="" /> : <div className="adm-prod-ph" />}
-                  <div className="adm-prod-info">
-                    <strong>{p.nombre}</strong>
-                    <span className="adm-mute">
-                      {p.categoria} · {p.precio}
-                    </span>
-                    <div className="adm-toggles">
-                      <button
-                        className={p.activo ? 'adm-mini is-on' : 'adm-mini'}
-                        onClick={() => toggleProducto(p, 'activo')}
-                      >
-                        {p.activo ? 'Visible' : 'Oculto'}
-                      </button>
-                      <button
-                        className={p.destacado ? 'adm-mini is-on' : 'adm-mini'}
-                        onClick={() => toggleProducto(p, 'destacado')}
-                      >
-                        ★ Destacado
+          {porCategoria.map(([cat, items]) => (
+            <div key={cat} className="adm-catblock">
+              <h3 className="adm-cat">
+                {cat} <span>{items.length}</span>
+              </h3>
+              <ul className="adm-productos">
+                {items.map((p) => (
+                  <li key={p.id}>
+                    <div className="adm-prod">
+                      {p.imagen_url ? (
+                        <img src={p.imagen_url} alt="" />
+                      ) : (
+                        <div className="adm-prod-ph" />
+                      )}
+                      <div className="adm-prod-info">
+                        <strong>{p.nombre}</strong>
+                        <span className="adm-mute">{p.precio}</span>
+                        <div className="adm-toggles">
+                          <button
+                            className={p.activo ? 'adm-mini is-on' : 'adm-mini'}
+                            onClick={() => toggleProducto(p, 'activo')}
+                          >
+                            {p.activo ? 'Visible' : 'Oculto'}
+                          </button>
+                          <button
+                            className={p.destacado ? 'adm-mini is-on' : 'adm-mini'}
+                            onClick={() => toggleProducto(p, 'destacado')}
+                          >
+                            ★ Destacado
+                          </button>
+                        </div>
+                      </div>
+                      <button className="adm-btn" onClick={() => setEditando({ ...p })}>
+                        Editar
                       </button>
                     </div>
-                  </div>
-                  <button className="adm-btn" onClick={() => setEditando({ ...p })}>
-                    Editar
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {tab === 'menu' && (
-        <section className="adm-sec">
-          <div className="adm-sec-head">
-            <h2>Menú del sitio</h2>
-            <button className="adm-btn adm-btn--primary" onClick={nuevoEnlace}>
-              Nuevo enlace
-            </button>
-          </div>
-          <p className="adm-mute" style={{ marginBottom: 12 }}>
-            Son los enlaces que aparecen arriba en la web. Podés usar anclas (#carta) o una URL
-            completa.
-          </p>
-
-          <ul className="adm-enlaces">
-            {enlaces.map((e) => (
-              <li key={e.id} className="adm-enlace">
-                <div className="adm-row">
-                  <label>
-                    Etiqueta
-                    <input
-                      value={e.etiqueta}
-                      onChange={(ev) => editarEnlace({ ...e, etiqueta: ev.target.value })}
-                    />
-                  </label>
-                  <label>
-                    Enlace
-                    <input
-                      value={e.href}
-                      onChange={(ev) => editarEnlace({ ...e, href: ev.target.value })}
-                    />
-                  </label>
-                </div>
-                <div className="adm-enlace-foot">
-                  <label className="adm-check">
-                    <input
-                      type="checkbox"
-                      checked={e.activo}
-                      onChange={(ev) => editarEnlace({ ...e, activo: ev.target.checked })}
-                    />
-                    Visible
-                  </label>
-                  <label>
-                    Orden
-                    <input
-                      type="number"
-                      value={e.orden}
-                      onChange={(ev) => editarEnlace({ ...e, orden: Number(ev.target.value) })}
-                    />
-                  </label>
-                  <button className="adm-btn adm-btn--del" onClick={() => borrarEnlace(e.id)}>
-                    Borrar
-                  </button>
-                  <button className="adm-btn adm-btn--primary" onClick={() => guardarEnlace(e)}>
-                    Guardar
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </section>
       )}
 

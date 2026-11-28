@@ -63,8 +63,8 @@ App para el celular. Usa Supabase para base de datos, login y fotos.
   hechos en la web entran solos con origen `web`.
 - **Pedido manual:** para los que llegan por WhatsApp o mostrador. Elegís productos,
   cantidades, forma de pago y origen; calcula el total solo.
-- **Carta:** crear/editar productos, precio, descripción, orden, foto; toggles rápidos
-  de visible y destacado.
+- **Menú:** crear/editar productos, precio, descripción, orden, foto; toggles rápidos
+  de visible y destacado, agrupados por categoría.
 
 ### Puesta en marcha (una sola vez)
 
