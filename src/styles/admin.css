@@ -1250,3 +1250,42 @@ body {
     margin-left: 0;
   }
 }
+
+/* contador de visitas */
+.adm-visitas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.adm-visitas > div {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adm-visitas span {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.adm-visitas strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+@media (max-width: 520px) {
+  .adm-visitas {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

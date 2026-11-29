@@ -134,6 +134,37 @@ const schema = {
         els.forEach((el) => io.observe(el));
       })();
     </script>
+    <script is:inline define:vars={{ url: import.meta.env.PUBLIC_SUPABASE_URL, key: import.meta.env.PUBLIC_SUPABASE_ANON_KEY }}>
+      // contador de visitas: una por persona y día, en hora de Venezuela
+      (function () {
+        try {
+          if (location.pathname.indexOf('/panel') === 0) return;
+          var dia = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'America/Caracas', year: 'numeric', month: '2-digit', day: '2-digit'
+          }).format(new Date());
+          var marca = 'rincon_visita_' + dia;
+          if (localStorage.getItem(marca)) return;
+          fetch(url + '/rest/v1/visitas', {
+            method: 'POST',
+            headers: {
+              apikey: key,
+              Authorization: 'Bearer ' + key,
+              'Content-Type': 'application/json',
+              Prefer: 'return=minimal'
+            },
+            body: JSON.stringify({
+              ruta: location.pathname,
+              referidor: document.referrer ? document.referrer.slice(0, 200) : null,
+              dispositivo: window.innerWidth < 700 ? 'movil' : 'escritorio'
+            }),
+            keepalive: true
+          }).then(function (r) {
+            if (r.ok) localStorage.setItem(marca, '1');
+          }).catch(function () {});
+        } catch (e) {}
+      })();
+    </script>
+
     <script is:inline>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {

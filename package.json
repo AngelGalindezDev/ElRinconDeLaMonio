@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "npm run build && wrangler dev",
-    "deploy": "npm run build && wrangler deploy",
+    "preview": "astro preview",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name elrincondelamono",
     "generate-types": "wrangler types"
   },
   "keywords": [

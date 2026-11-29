@@ -231,6 +231,7 @@ export default function AdminApp() {
   const [nuevo, setNuevo] = useState<PedidoNuevo | null>(null);
   const [subiendo, setSubiendo] = useState(false);
   const [aviso, setAviso] = useState('');
+  const [visitas, setVisitas] = useState<{ hoy: number; ayer: number; semana: number; total: number } | null>(null);
   const [permiso, setPermiso] = useState<string>(
     typeof Notification !== 'undefined' ? Notification.permission : 'denied',
   );
@@ -285,6 +286,7 @@ export default function AdminApp() {
   // pedidos nuevos: en tiempo real y, por las dudas, revisión cada 30 s
   useEffect(() => {
     if (!session || !supabase) return;
+    void cargarVisitas();
     let vivo = true;
     desdeRef.current = new Date(Date.now() - 60000).toISOString();
 
@@ -368,6 +370,26 @@ export default function AdminApp() {
       const r = await Notification.requestPermission();
       setPermiso(r);
     }
+  }
+
+  async function cargarVisitas() {
+    if (!supabase) return;
+    const hoy = fechaCaracas();
+    const ayer = sumarDias(hoy, -1);
+    const semana = sumarDias(hoy, -6);
+    const contar = async (desde: string, hasta?: string) => {
+      let q = supabase!.from('visitas').select('id', { count: 'exact', head: true }).gte('dia', desde);
+      if (hasta) q = q.lte('dia', hasta);
+      const { count } = await q;
+      return count ?? 0;
+    };
+    const [h, a, s7, t] = await Promise.all([
+      contar(hoy, hoy),
+      contar(ayer, ayer),
+      contar(semana, hoy),
+      contar('2000-01-01'),
+    ]);
+    setVisitas({ hoy: h, ayer: a, semana: s7, total: t });
   }
 
   async function cambiarEstado(id: string, estado: string) {
@@ -926,6 +948,27 @@ export default function AdminApp() {
               <small>pedidos nuevos</small>
             </div>
           </div>
+
+          {visitas && (
+            <div className="adm-visitas">
+              <div>
+                <span>Visitas hoy</span>
+                <strong>{visitas.hoy}</strong>
+              </div>
+              <div>
+                <span>Ayer</span>
+                <strong>{visitas.ayer}</strong>
+              </div>
+              <div>
+                <span>7 días</span>
+                <strong>{visitas.semana}</strong>
+              </div>
+              <div>
+                <span>Total</span>
+                <strong>{visitas.total}</strong>
+              </div>
+            </div>
+          )}
 
           <div className="adm-filtros">
             <select
